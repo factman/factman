@@ -526,4 +526,4 @@ Environment variables (set in the Vercel project and in GitHub Actions secrets):
 | -------------- | -------------- | ------------------------------------------------------------ |
 | `GITHUB_TOKEN` | `sync:github`  | Read-only token for public repo data. Script lands with the data layer. |
 
-When analytics (GA4/GTM) is added, its hosts must be added to the CSP in `vercel.json`.
+Analytics: Google Tag Manager's snippet is in `src/index.html`, first in `<head>` with its `<noscript>` iframe after `<body>`, as Google's install guide places it. It runs only on pages the prerender marks `<html data-analytics="gtm">`, which production builds do and previews and dev builds don't. Before it, Consent Mode's defaults come from the stored consent decision, and GA4 stays switched off (`ga-disable-<id>`) until the visitor allows analytics; `AnalyticsService` applies each decision. The snippet repeats the GTM and GA4 IDs and the consent cookie name and version from `site.json`: change both together (`tools/build/gtm.test.mjs` checks they match), then run `pnpm csp:hashes`. GTM's and GA4's hosts are in the CSP in `vercel.json`.
