@@ -10,9 +10,6 @@
  */
 export const GTM_MARK = 'data-analytics';
 
-/** The Trusted Types policy src/index.html's GTM snippet sets the script URL through. */
-export const GTM_POLICY = 'fm-gtm';
-
 export type DataLayerWindow = Window & {
   dataLayer?: unknown[];
 } & Record<`ga-disable-${string}`, boolean | undefined>;
