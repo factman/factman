@@ -1,7 +1,6 @@
 import {
   ctaEvent,
   ctaId,
-  ANALYTICS_EVENT_NAMES,
   type AnalyticsEvent,
   type AnalyticsEventName,
   checkParams,
@@ -9,6 +8,30 @@ import {
   messageLengthBucket,
 } from './analytics-events';
 import type { AnalyticsTracker } from './tracker';
+
+/** Every event name: `satisfies` keeps each one a catalogue key. */
+const ANALYTICS_EVENT_NAMES = [
+  'cta_click',
+  'section_view',
+  'project_open',
+  'project_link_click',
+  'project_access_request',
+  'service_view',
+  'service_enquiry',
+  'blog_click',
+  'contact_click',
+  'contact_copy',
+  'contact_form_start',
+  'contact_form_submit',
+  'resume_download',
+  'resume_preview_open',
+  'resume_variant_switch',
+  'resume_open_pdf',
+  'filter_used',
+  'theme_toggle',
+  'terminal_command',
+  'consent_update',
+] as const satisfies readonly AnalyticsEventName[];
 
 describe('analytics event catalogue', () => {
   it('lists every event, once, as snake_case of at most 40 characters', () => {

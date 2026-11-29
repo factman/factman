@@ -1,4 +1,7 @@
-import { buildResumeViewModel, plainText, type ResumeSources, type RichText } from '@shared';
+import { buildResumeViewModel, type ResumeSources, type RichText } from '@shared';
+
+/** The text of a rich text run, without its marks. */
+const plainText = (text: RichText): string => text.map((s) => s.text).join('');
 
 import { clients } from './clients';
 import { contact } from './contact';

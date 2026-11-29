@@ -64,9 +64,6 @@ export function resolveText(text: string, ctx: TextContext): RichText {
   return segments;
 }
 
-/** The plain text of a rich text. */
-export const plainText = (text: RichText): string => text.map((s) => s.text).join('');
-
 /** Tokens in a rich text that still have no value. */
 export const unfilledIn = (text: RichText): string[] =>
   text.flatMap((s) => (s.placeholder && !s.placeholder.filled ? [s.placeholder.token] : []));

@@ -1,4 +1,4 @@
-import { counters, formatPeriod, sortExperience, yearsSince } from '@shared';
+import { formatPeriod, sortExperience, yearsSince } from '@shared';
 
 import { experience } from './experience';
 import { profile } from './profile';
@@ -19,14 +19,13 @@ describe('seed data with the experience helpers (ETE-42)', () => {
     expect(formatPeriod(sorted[0].roles[0])).toBe('Jan 2024 – Present');
   });
 
-  it('computes the stats strip from the data', () => {
-    expect(counters({ experience, projects, skills, posts: [] })).toEqual({
-      organizations: 10,
-      roles: 12,
-      projects: 7,
-      technologies: 37,
-      articles: 0,
-    });
+  it('holds the totals the stats strip counts', () => {
+    expect({
+      organizations: experience.length,
+      roles: experience.reduce((sum, org) => sum + org.roles.length, 0),
+      projects: projects.length,
+      technologies: skills.length,
+    }).toEqual({ organizations: 10, roles: 12, projects: 7, technologies: 37 });
   });
 
   it('computes 13+ years from the career start', () => {
