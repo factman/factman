@@ -8,7 +8,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { DIST } from './inline-scripts.mjs';
+import { BUILD_VARIANT, DIST } from './inline-scripts.mjs';
 
 const site = JSON.parse(readFileSync('src/data/site.json', 'utf8'));
 const { gtmId, ga4Id } = site.analytics;
@@ -44,8 +44,12 @@ test('every page has the GTM snippet first in <head>, with site.json values', ()
     );
     // Only where the prerender marked the page (builds with analytics on).
     assert.ok(
-      first.includes("d.documentElement.getAttribute('data-analytics') !== 'gtm'"),
+      first.includes("if (mode !== 'gtm' && mode !== 'gtm-debug') return;"),
       `${file}: build guard`,
+    );
+    assert.ok(
+      first.includes("if (mode === 'gtm-debug') gtag('set', { debug_mode: true });"),
+      `${file}: debug mode for the dev build`,
     );
     // GA4 stays off until analytics is allowed.
     assert.ok(first.includes("w['ga-disable-' + ga] = !analytics"), `${file}: ga-disable`);
@@ -73,12 +77,12 @@ test('every page has the GTM <noscript> iframe at the start of <body>', () => {
   }
 });
 
-test('only builds with analytics on mark their pages for GTM', () => {
-  const on = process.env.BUILD_VARIANT === 'production';
+test('only builds with analytics on mark their pages for GTM, the dev build for debug mode', () => {
+  const mark = { production: 'gtm', dev: 'gtm-debug' }[BUILD_VARIANT] ?? null;
   for (const file of pages()) {
     const html = readFileSync(file, 'utf8');
-    const marked = /<html[^>]*\sdata-analytics="gtm"/.test(html);
-    assert.equal(marked, on, `${file}: data-analytics="gtm" ${on ? 'missing' : 'on a preview'}`);
+    const found = /<html[^>]*\sdata-analytics="([^"]*)"/.exec(html)?.[1] ?? null;
+    assert.equal(found, mark, `${file}: data-analytics is ${found}, not ${mark}`);
   }
 });
 

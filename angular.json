@@ -88,6 +88,11 @@
               "define": {
                 "FM_SITE_ENV": "'preview'"
               }
+            },
+            "dev": {
+              "define": {
+                "FM_SITE_ENV": "'dev'"
+              }
             }
           },
           "defaultConfiguration": "production"

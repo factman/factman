@@ -95,6 +95,13 @@
   },
   "defaultTheme": "system",
   "environments": {
+    "dev": {
+      "robots": "noindex",
+      "analytics": {
+        "enabled": true,
+        "debug": true
+      }
+    },
     "preview": {
       "robots": "noindex",
       "analytics": {

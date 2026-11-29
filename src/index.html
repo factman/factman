@@ -3,8 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <!-- Google Tag Manager, as Google's install guide places it: first in <head> (ETE-120).
-         Only on builds with analytics on: the prerender sets data-analytics="gtm" on their html element
-         (AnalyticsModule), so previews and dev builds load nothing from Google.
+         Only on builds with analytics on: the prerender sets data-analytics on their html element
+         (AnalyticsModule), "gtm" in production and "gtm-debug" on the dev branch's build (GA4 debug
+         mode). Pull request previews and ng serve aren't marked, so they load nothing from Google.
          Before it, Consent Mode's defaults: storage denied unless the visitor's stored decision
          (the fm_consent cookie, site.json consent.cookie and .version) allows analytics, and
          GA4 switched off (ga-disable-<id>) until then, so Google Analytics sends nothing before
@@ -13,11 +14,14 @@
          trusted types). Its CSP hash is in vercel.json (pnpm csp:hashes). -->
     <script>
       (function (w, d, s, l, i, ga) {
-        if (d.documentElement.getAttribute('data-analytics') !== 'gtm') return;
+        var mode = d.documentElement.getAttribute('data-analytics');
+        if (mode !== 'gtm' && mode !== 'gtm-debug') return;
         w[l] = w[l] || [];
         function gtag() {
           w[l].push(arguments);
         }
+        // The dev branch's build: GA4 debug mode, so its traffic shows in DebugView only.
+        if (mode === 'gtm-debug') gtag('set', { debug_mode: true });
         var c = null;
         try {
           var m = d.cookie.match(/(?:^|; )fm_consent=([^;]*)/);

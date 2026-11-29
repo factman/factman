@@ -4,8 +4,9 @@
  */
 
 /**
- * The attribute the prerender sets on <html> (`data-analytics="gtm"`) on builds with analytics on;
- * src/index.html's GTM snippet runs only where it is set.
+ * The attribute the prerender sets on <html> on builds with analytics on: `gtm` in production,
+ * `gtm-debug` on the dev branch's build (GA4 debug mode). src/index.html's GTM snippet runs only
+ * where it is set.
  */
 export const GTM_MARK = 'data-analytics';
 

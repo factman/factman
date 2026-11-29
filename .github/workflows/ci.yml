@@ -133,6 +133,17 @@ jobs:
           name: dist
           path: dist/factman/browser
           retention-days: 7
+      # The dev branch deploys its own build to factman.vercel.app: a preview build with analytics
+      # on in debug mode (GA4 DebugView only). E2E keeps testing the preview build above.
+      - name: Build the dev variant (dev branch only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        run: pnpm build:dev && BUILD_VARIANT=dev node --test --test-reporter=spec "tools/build/*.test.mjs"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        with:
+          name: dist-dev
+          path: dist/factman/browser
+          retention-days: 7
       # Nx Cloud Self-Healing CI: when an Nx task above fails, Nx Cloud analyses it and proposes a fix on the PR.
       - name: Nx Cloud Self-Healing CI
         if: always()
@@ -214,6 +225,9 @@ jobs:
       VERCEL_PROJECT_ID: prj_RsnaeoxFwzcHeyM2N99nAxowJ2ot
       VERCEL_CLI: vercel@65.11.0
       BRANCH: ${{ github.head_ref || github.ref_name }}
+      # The dev branch deploys the dev build (analytics in debug mode); pull requests the preview.
+      DIST_ARTIFACT: ${{ github.event_name == 'push' && github.ref == 'refs/heads/dev' && 'dist-dev' || 'dist' }}
+      BUILD_VARIANT: ${{ github.event_name == 'push' && github.ref == 'refs/heads/dev' && 'dev' || 'preview' }}
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -230,7 +244,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - uses: actions/download-artifact@v4
         with:
-          name: dist
+          name: ${{ env.DIST_ARTIFACT }}
           path: dist/factman/browser
       - uses: actions/download-artifact@v4
         continue-on-error: true
@@ -247,7 +261,6 @@ jobs:
       - name: Check the preview output (Storybook, reports, CSP hashes)
         run: node --test --test-reporter=spec "tools/build/*.test.mjs"
         env:
-          BUILD_VARIANT: preview
           REPORTS: required
       - name: Open each report under its CSP
         run: pnpm exec playwright test

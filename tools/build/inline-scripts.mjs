@@ -40,8 +40,14 @@ export function headerRule(config, source, { production = false } = {}) {
   );
 }
 
-/** The build variant tools/build checks: `production` (no Storybook) or `preview`. */
+/**
+ * The build variant tools/build checks: `production` (no Storybook), `preview` (pull requests) or
+ * `dev` (the dev branch: a preview build with analytics on in debug mode).
+ */
 export const BUILD_VARIANT = process.env['BUILD_VARIANT'] ?? 'preview';
+
+/** Built like a preview: Storybook at /storybook, noindex. */
+export const PREVIEW_LIKE = BUILD_VARIANT === 'preview' || BUILD_VARIANT === 'dev';
 
 function htmlFiles(dir, skip = []) {
   return readdirSync(dir).flatMap((name) => {

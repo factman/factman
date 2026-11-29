@@ -28,7 +28,12 @@ class Page {}
 const ON = { enabled: true, gtmId: 'GTM-TEST1', ga4Id: 'G-TEST1' };
 
 const setup = (
-  analytics: { enabled: boolean; gtmId: string | null; ga4Id: string | null } = ON,
+  analytics: {
+    enabled: boolean;
+    debug?: boolean;
+    gtmId: string | null;
+    ga4Id: string | null;
+  } = ON,
   platform = 'browser',
 ) => {
   TestBed.configureTestingModule({
@@ -211,6 +216,30 @@ describe('AnalyticsService', () => {
       const { consent } = setup();
       decide(consent, 'declineAll');
       expect(document.cookie).not.toMatch(/_ga/);
+    });
+  });
+
+  describe('debug mode (the dev branch build)', () => {
+    it('logs each consent update, page view and event to the console', () => {
+      const debug = vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+      const { analytics, consent } = setup({ ...ON, debug: true });
+      decide(consent, 'acceptAll');
+      analytics.track('cta_click', { cta_id: 'book', location: 'hero' });
+      expect(debug.mock.calls.map((c) => c[0])).toEqual([
+        '[analytics] consent update',
+        '[analytics] page_view',
+        '[analytics] cta_click',
+      ]);
+      debug.mockRestore();
+    });
+
+    it('logs nothing in production', () => {
+      const debug = vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+      const { analytics, consent } = setup();
+      decide(consent, 'acceptAll');
+      analytics.track('cta_click', { cta_id: 'book', location: 'hero' });
+      expect(debug).not.toHaveBeenCalled();
+      debug.mockRestore();
     });
   });
 

@@ -38,7 +38,9 @@ import { clearAnalyticsCookies, dataLayer, type DataLayerWindow, gtag, pageLocat
  * the update denied, switches GA4 off, deletes GA's cookies and stops all events. The GTM
  * container must fire GA4's page view on that event, not on load or history changes (ETE-122).
  *
- * Nothing runs on the server, in dev mode, or on builds where analytics is off (previews). An
+ * On the dev branch's build (`analytics.debug`) GA4 runs in debug mode (DebugView only) and each
+ * push is logged to the console. Nothing runs on the server, in dev mode (`ng serve`), or on
+ * builds where analytics is off (pull request previews). An
  * event refused is dropped, not queued; one whose parameters look like personal data is refused
  * too (a dev-mode warning names the key).
  */
@@ -97,7 +99,7 @@ export class AnalyticsService implements AnalyticsTracker {
     this.vercel.action(name, params);
     if (!this.active) return;
     this.sync();
-    dataLayer(this.window!).push({ event: name, ...params });
+    this.push({ event: name, ...params });
   }
 
   /** Brings Google's tags in line with the visitor's consent. */
@@ -112,8 +114,11 @@ export class AnalyticsService implements AnalyticsTracker {
     if (ga4) win[`ga-disable-${ga4}`] = !allowed;
     // The page's snippet set the defaults from the stored decision; on the first sync that is
     // already in force, so only a change is sent.
-    if (this.applied !== null || allowed)
-      gtag(win, 'consent', 'update', this.consent.consentMode());
+    if (this.applied !== null || allowed) {
+      const mode = this.consent.consentMode();
+      gtag(win, 'consent', 'update', mode);
+      this.log('consent update', mode);
+    }
     this.applied = allowed;
     if (allowed) {
       this.lastPage = null;
@@ -130,6 +135,17 @@ export class AnalyticsService implements AnalyticsTracker {
     const page = pageLocation(new URL(path, this.doc.location.origin).href);
     if (page.page_location === this.lastPage) return;
     this.lastPage = page.page_location;
-    dataLayer(this.window!).push({ event: 'page_view', ...page, page_title: this.doc.title });
+    this.push({ event: 'page_view', ...page, page_title: this.doc.title });
+  }
+
+  /** Pushes an event to the data layer. */
+  private push(entry: Record<string, unknown>): void {
+    dataLayer(this.window!).push(entry);
+    this.log(String(entry['event']), entry);
+  }
+
+  /** The dev branch's build (`analytics.debug`): each push goes to the console as well. */
+  private log(label: string, data: unknown): void {
+    if (this.config.debug) console.debug(`[analytics] ${label}`, data);
   }
 }

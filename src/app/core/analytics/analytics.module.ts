@@ -15,7 +15,8 @@ import { VercelInsights } from './vercel-insights';
  *
  * GTM's snippet is in the page's HTML (src/index.html). It runs only on a page marked
  * `<html data-analytics="gtm">`, which the prerender adds on builds with analytics on: production,
- * not previews or dev mode. So those load nothing from Google.
+ * and the dev branch's build, marked `gtm-debug` so GA4 runs in debug mode (DebugView only). Pull
+ * request previews and `ng serve` are not marked, so they load nothing from Google.
  */
 @NgModule({
   providers: [
@@ -27,7 +28,11 @@ import { VercelInsights } from './vercel-insights';
 export class AnalyticsModule {
   constructor() {
     inject(AnalyticsService);
-    if (isPlatformServer(inject(PLATFORM_ID)) && inject(ANALYTICS).enabled)
-      inject(DOCUMENT).documentElement.setAttribute(GTM_MARK, 'gtm');
+    const analytics = inject(ANALYTICS);
+    if (isPlatformServer(inject(PLATFORM_ID)) && analytics.enabled)
+      inject(DOCUMENT).documentElement.setAttribute(
+        GTM_MARK,
+        analytics.debug ? 'gtm-debug' : 'gtm',
+      );
   }
 }
