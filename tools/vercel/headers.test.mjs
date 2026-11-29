@@ -115,9 +115,12 @@ test('CSP lets GA4 send its hits through GTM; Vercel Web Analytics stays same-or
   assert.ok(directive(csp, 'img-src').endsWith(google));
 });
 
-test('CSP lets only the Google Calendar scheduler load in a frame (ETE-214)', () => {
+test("CSP lets only the scheduler and GTM's noscript iframe load in a frame (ETE-214, ETE-120)", () => {
   const csp = appValue('Content-Security-Policy');
-  assert.equal(directive(csp, 'frame-src'), 'frame-src https://calendar.google.com');
+  assert.equal(
+    directive(csp, 'frame-src'),
+    'frame-src https://calendar.google.com https://www.googletagmanager.com',
+  );
   assert.equal(appValue('X-Frame-Options'), 'DENY');
 });
 
@@ -135,7 +138,7 @@ test('previews also allow the Vercel Toolbar; production never does', () => {
   assert.match(directive(preview, 'script-src'), / https:\/\/vercel\.live$/);
   assert.equal(
     directive(preview, 'frame-src'),
-    'frame-src https://calendar.google.com https://vercel.live',
+    'frame-src https://calendar.google.com https://www.googletagmanager.com https://vercel.live',
   );
   assert.ok(
     directive(preview, 'connect-src').endsWith(' https://vercel.live wss://ws-us3.pusher.com'),
