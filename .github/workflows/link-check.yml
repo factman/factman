@@ -1,0 +1,66 @@
+name: Link check
+
+# ETE-131: once a week, check every link and asset on the live site (tools/links/check-links.mjs).
+# A broken link opens an issue assigned to the repository owner (GitHub notifies them), or comments
+# on the open one; a clean run closes it. Run it by hand from the Actions tab or with
+# `gh workflow run link-check.yml`; disable it with `gh workflow disable link-check.yml`
+# (docs/scheduled-jobs.md).
+on:
+  schedule:
+    - cron: '0 7 * * 1' # Mondays, 07:00 UTC
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Site to check
+        default: https://www.factman.dev
+
+concurrency:
+  group: link-check
+  cancel-in-progress: true
+
+permissions:
+  contents: read # check out the checker
+  issues: write # open, update or close the report issue
+
+jobs:
+  check:
+    name: Check links
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - name: Check every page in the sitemap
+        id: check
+        continue-on-error: true
+        env:
+          SITE: ${{ inputs.site || 'https://www.factman.dev' }}
+        run: node tools/links/check-links.mjs --site "$SITE" --report links-report.md
+      - name: Open, update or close the report issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTCOME: ${{ steps.check.outcome }}
+          OWNER: ${{ github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Broken links on the live site"
+          gh label create link-check --color d93f0b --description "Weekly link check" 2>/dev/null || true
+          open=$(gh issue list --label link-check --state open --json number --jq '.[0].number // empty')
+          if [ "$OUTCOME" = "success" ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --comment "Fixed: the link check passed ($RUN_URL)."
+            fi
+            exit 0
+          fi
+          if [ ! -s links-report.md ]; then
+            printf 'The link check could not run. See %s\n' "$RUN_URL" > links-report.md
+          fi
+          printf '\n[Workflow run](%s)\n' "$RUN_URL" >> links-report.md
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file links-report.md
+          else
+            gh issue create --title "$title" --label link-check --assignee "$OWNER" --body-file links-report.md
+          fi
+          exit 1

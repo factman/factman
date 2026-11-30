@@ -493,6 +493,7 @@ This repository also holds the source of my portfolio website (Angular, prerende
 | `pnpm test:coverage` | Unit and story tests with coverage, merged into `coverage/` (HTML and `coverage-summary.json`); previews serve it at `/coverage` ([docs/test-reports.md](docs/test-reports.md)) |
 | `pnpm test:headers` | Checks `vercel.json` security and cache headers, for the app, `/storybook` and the reports |
 | `pnpm test:reports` | Tests the coverage merge (`tools/reports`) |
+| `pnpm links:check` | Checks every link and asset on the live site's pages (`--site <url>` for another); the weekly [Link check](.github/workflows/link-check.yml) workflow runs it and opens an issue on a broken link. Scheduled jobs, running them by hand and disabling them: [docs/scheduled-jobs.md](docs/scheduled-jobs.md). `pnpm test:links` tests the checker |
 | `pnpm test:build` | Builds the preview variant, then checks the output: content data (services, clients …) stays out of the JavaScript every page loads, the CSP allows every inline script by its hash, and the static Storybook is at `/storybook` |
 | `pnpm test:build-production` | The same checks on the production build, which must have no Storybook (ETE-236) |
 | `pnpm csp:hashes` | Builds the preview variant, then writes the hash of each inline script into the CSPs in `vercel.json`, the app's and Storybook's separately (run it when `test:build` asks, e.g. after a Storybook upgrade) |
