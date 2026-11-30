@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { BUILD_VARIANT, DIST } from './inline-scripts.mjs';
+import { DIST, PREVIEW_LIKE } from './inline-scripts.mjs';
 
 const site = JSON.parse(readFileSync('src/data/site.json', 'utf8'));
 const projects = JSON.parse(readFileSync('src/data/projects.json', 'utf8'));
@@ -56,7 +56,7 @@ function head(html) {
   };
 }
 
-const robots = BUILD_VARIANT === 'preview' ? 'noindex' : site.robots;
+const robots = PREVIEW_LIKE ? 'noindex' : site.robots;
 
 test('every page has one title, its own description and a canonical URL', () => {
   const descriptions = new Map();
@@ -137,7 +137,7 @@ test('sitemap.xml lists every indexable page by its canonical URL, and not the 4
 
 test('robots.txt disallows a preview, and points to the sitemap in production', () => {
   const txt = readFileSync(join(DIST, 'robots.txt'), 'utf8');
-  if (BUILD_VARIANT === 'preview') assert.match(txt, /^Disallow: \/$/m);
+  if (PREVIEW_LIKE) assert.match(txt, /^Disallow: \/$/m);
   else assert.ok(txt.includes(`Sitemap: ${site.url}/sitemap.xml`), txt);
 });
 

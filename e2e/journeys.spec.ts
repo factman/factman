@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 import { sortExperience } from '../src/app/shared/experience/experience';
 import { CONSENT_COOKIE } from './fixtures/consent';
+import { stubGoogle } from './fixtures/google';
 
 // PRD §12 journeys (ETE-124), the parts no other spec covers. Each describe is named by its
 // E2E-nn id; e2e/README.md maps every id to the specs that cover it. Runs in all five projects
@@ -356,6 +357,8 @@ test.describe('E2E-11: responsive', () => {
 
 test.describe('E2E-12: no JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+  // Without JavaScript the page shows GTM's <noscript> iframe; nothing reaches Google.
+  test.beforeEach(({ page }) => stubGoogle(page));
 
   const pages = [
     '/',

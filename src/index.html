@@ -2,6 +2,63 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Google Tag Manager, as Google's install guide places it: first in <head> (ETE-120).
+         Only on builds with analytics on: the prerender sets data-analytics on their html element
+         (AnalyticsModule), "gtm" in production and "gtm-debug" on the dev branch's build (GA4 debug
+         mode). Pull request previews and ng serve aren't marked, so they load nothing from Google.
+         Before it, Consent Mode's defaults: storage denied unless the visitor's stored decision
+         (the fm_consent cookie, site.json consent.cookie and .version) allows analytics, and
+         GA4 switched off (ga-disable-<id>) until then, so Google Analytics sends nothing before
+         consent. AnalyticsService updates both when the visitor decides. One change to Google's
+         snippet: the script URL goes through the fm-gtm Trusted Types policy (the CSP requires
+         trusted types). Its CSP hash is in vercel.json (pnpm csp:hashes). -->
+    <script>
+      (function (w, d, s, l, i, ga) {
+        var mode = d.documentElement.getAttribute('data-analytics');
+        if (mode !== 'gtm' && mode !== 'gtm-debug') return;
+        w[l] = w[l] || [];
+        function gtag() {
+          w[l].push(arguments);
+        }
+        // The dev branch's build: GA4 debug mode, so its traffic shows in DebugView only.
+        if (mode === 'gtm-debug') gtag('set', { debug_mode: true });
+        var c = null;
+        try {
+          var m = d.cookie.match(/(?:^|; )fm_consent=([^;]*)/);
+          c = m && JSON.parse(decodeURIComponent(m[1]));
+          if (!c || c.version !== 1 || !(c.expiresAt > Date.now()) || !c.choices) c = null;
+        } catch (e) {
+          c = null;
+        }
+        var analytics = !!(c && c.choices.analytics);
+        var ads = c && c.choices.advertising ? 'granted' : 'denied';
+        w['ga-disable-' + ga] = !analytics;
+        gtag('consent', 'default', {
+          analytics_storage: analytics ? 'granted' : 'denied',
+          ad_storage: ads,
+          ad_user_data: ads,
+          ad_personalization: ads,
+        });
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != 'dataLayer' ? '&l=' + l : '';
+        var src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        var tt =
+          w.trustedTypes &&
+          w.trustedTypes.createPolicy('fm-gtm', {
+            createScriptURL: function (u) {
+              if (!/^https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-[A-Z0-9]+$/.test(u))
+                throw new TypeError('fm-gtm: refused ' + u);
+              return u;
+            },
+          });
+        j.async = true;
+        j.src = tt ? tt.createScriptURL(src) : src;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, 'script', 'dataLayer', 'GTM-MB3JFBJ6', 'G-NZ7SLG4X1Q');
+    </script>
+    <!-- End Google Tag Manager -->
     <title>Odunayo Mohammed</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -44,6 +101,18 @@
     <!-- /fonts:preload -->
   </head>
   <body>
+    <!-- Google Tag Manager (noscript), right after <body> as Google's install guide places it.
+         Only without JavaScript; GA4 itself needs JavaScript, so this counts nothing. -->
+    <noscript
+      ><iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-MB3JFBJ6"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"
+        title="Google Tag Manager"
+      ></iframe
+    ></noscript>
+    <!-- End Google Tag Manager (noscript) -->
     <fm-root></fm-root>
   </body>
 </html>

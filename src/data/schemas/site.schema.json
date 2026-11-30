@@ -116,9 +116,12 @@
       "properties": {
         "preview": {
           "$ref": "#/$defs/environmentOverride"
+        },
+        "dev": {
+          "$ref": "#/$defs/environmentOverride"
         }
       },
-      "description": "Overrides applied on top of the base settings per deployment environment. Production uses the base values."
+      "description": "Overrides applied on top of the base settings per deployment environment: `dev` (the dev branch at factman.vercel.app) and `preview` (pull requests). Production uses the base values."
     }
   },
   "$defs": {
@@ -183,6 +186,10 @@
             }
           ],
           "description": "GA4 measurement ID (G-…, not the numeric property ID); null until known."
+        },
+        "debug": {
+          "type": "boolean",
+          "description": "GA4 debug mode: the traffic shows in GA4's DebugView and stays out of standard reports, and the app logs each data layer push to the console. Off in production."
         }
       }
     },
@@ -301,6 +308,9 @@
           "additionalProperties": false,
           "properties": {
             "enabled": {
+              "type": "boolean"
+            },
+            "debug": {
               "type": "boolean"
             }
           }

@@ -7,7 +7,10 @@ import { test } from 'node:test';
 import { resolveTheme, THEME_STORAGE_KEY } from '../../src/app/core/theme/resolve-theme';
 
 const html = readFileSync('src/index.html', 'utf8');
-const script = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1];
+// The inline script that reads the stored theme (GTM's snippet comes before it, ETE-120).
+const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+  .map((m) => m[1])
+  .find((body) => body.includes(THEME_STORAGE_KEY));
 
 function run(
   stored: string | null | 'throws',
