@@ -44,8 +44,7 @@
       <!-- A space between the stacked words, so the text reads "ODUNAYO MOHAMMED" (it matches the
            link's accessible name; the flex column keeps the space invisible). -->
       @for (word of words(); track word) {
-        <span class="fm-logo__word">{{ word }}</span
-        >{{ $last ? '' : ' ' }}
+        <span class="fm-logo__word">{{ word }}</span>{{ $last ? '' : ' ' }}
       }
     </span>
   </span>
