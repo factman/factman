@@ -7,6 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { CoreModule } from '@core';
 import { projects } from '@data/projects';
 import { services } from '@data/services';
+import { site } from '@data/site';
 
 import { routes } from './app.routes';
 
@@ -123,7 +124,7 @@ describe('routes (PRD §4 site map)', () => {
   it('restores the site robots and the canonical URL after the not-found page', async () => {
     await head('/404');
     expect(await head('/blog')).toMatchObject({
-      robots: 'noindex',
+      robots: site.robots,
       canonical: 'https://www.factman.dev/blog',
     });
   });

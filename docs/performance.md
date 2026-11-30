@@ -30,7 +30,6 @@ JavaScript per page, gzipped: 131 KB (404) to 153 KB (`/projects`), down from 20
 ## Tradeoffs and follow-ups
 
 - **The photo-hero pages' LCP and performance score warn rather than fail** (`/services`, a service page, `/projects`, `/blog`). Their LCP is the hero photo: it paints in about 0.1 s, but Lighthouse's simulation charges it with every script requested before then, about 3 s on slow 4G. Blocking time and every other budget stay errors there.
-- **SEO skips `is-crawlable` until launch.** The site is `noindex` on purpose until then. ETE-235 removes the skip.
 - **Best practices is 96.** Locally, the Vercel Web Analytics script 404s, because it is served only on Vercel. It still passes.
 - **Still to optimise** (Lighthouse estimates about 200 KB on the home page):
   - client logos: PNGs up to 640 px wide, shown small;
