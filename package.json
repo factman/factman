@@ -116,7 +116,7 @@
     "jsdom": "^30.0.0",
     "json-schema-to-typescript": "^16.0.0",
     "lint-staged": "^17.6.0",
-    "nx": "24.0.5",
+    "nx": "24.1.0",
     "pdf-lib": "1.17.1",
     "pdf-to-img": "7.0.2",
     "playwright": "1.65.0",
