@@ -3,11 +3,12 @@ import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 
-import { ClientsRepository } from './clients.repository';
+import { clients } from '@data/clients';
+import { projects } from '@data/projects';
+import { services } from '@data/services';
+
 import { projectResolver } from './project.resolver';
-import { ProjectsRepository } from './projects.repository';
 import { NOT_FOUND_PATH, serviceResolver } from './service.resolver';
-import { ServicesRepository } from './services.repository';
 
 @Component({ template: '{{ title }}' })
 class ServicePage {
@@ -17,19 +18,15 @@ class ServicePage {
 class NotFound {}
 
 describe('data access', () => {
-  it('repositories serve ordered, typed data', () => {
-    const services = TestBed.inject(ServicesRepository);
-    expect(services.all()).toHaveLength(8);
-    expect(services.slugs()[0]).toBe('consultancy');
-    expect(services.bySlug('devops')?.title).toBe('DevOps');
-    expect(services.related('consultancy')).toHaveLength(4);
-    expect(TestBed.inject(ClientsRepository).all()).toHaveLength(15);
-
-    const projects = TestBed.inject(ProjectsRepository);
-    expect(projects.all()).toHaveLength(7);
-    expect(projects.slugs()[0]).toBe('factman-portfolio');
-    expect(projects.featured().length).toBeLessThanOrEqual(6);
-    expect(projects.bySlug('graphui')?.title).toBe('GraphUI');
+  it('serves the data ready-ordered: services and clients by order, projects newest first', () => {
+    expect(services).toHaveLength(8);
+    expect(services[0].slug).toBe('consultancy');
+    expect(clients).toHaveLength(15);
+    expect(clients.map((c) => c.order)).toEqual(
+      [...clients.map((c) => c.order)].sort((a, b) => a - b),
+    );
+    expect(projects).toHaveLength(7);
+    expect(projects[0].slug).toBe('factman-portfolio');
   });
 
   describe('projectResolver', () => {
