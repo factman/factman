@@ -7,6 +7,29 @@ export const STRUCTURED_DATA_ID = 'structured-data';
 /** Schema.org JSON-LD: a single node or a `@graph`. */
 export type JsonLd = Record<string, unknown>;
 
+/** A breadcrumb as pages show it: the last one (the page itself) has no link. */
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+/**
+ * The schema.org BreadcrumbList for a page's visible breadcrumbs (ETE-128), with absolute URLs:
+ * `href` is site-relative (`/` is the home page, as its canonical URL ends in `/`), and the last
+ * crumb is the page at `pageUrl`.
+ */
+export function breadcrumbList(crumbs: readonly Crumb[], siteUrl: string, pageUrl: string): JsonLd {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: crumb.label,
+      item: crumb.href ? `${siteUrl}${crumb.href}` : pageUrl,
+    })),
+  };
+}
+
 /**
  * The Trusted Types policy that may write a JSON-LD block (listed in the CSP's `trusted-types`,
  * ETE-267). It accepts only valid JSON, so it can't be used to run script.
