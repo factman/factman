@@ -8,7 +8,6 @@ import { projectResolver } from './project.resolver';
 import { ProjectsRepository } from './projects.repository';
 import { NOT_FOUND_PATH, serviceResolver } from './service.resolver';
 import { ServicesRepository } from './services.repository';
-import { SkillsRepository } from './skills.repository';
 
 @Component({ template: '{{ title }}' })
 class ServicePage {
@@ -31,10 +30,6 @@ describe('data access', () => {
     expect(projects.slugs()[0]).toBe('factman-portfolio');
     expect(projects.featured().length).toBeLessThanOrEqual(6);
     expect(projects.bySlug('graphui')?.title).toBe('GraphUI');
-
-    const skills = TestBed.inject(SkillsRepository);
-    expect(skills.byCategory()).toHaveLength(7);
-    expect(skills.byCategory().reduce((n, g) => n + g.skills.length, 0)).toBe(skills.all().length);
   });
 
   describe('projectResolver', () => {

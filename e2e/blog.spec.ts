@@ -5,11 +5,11 @@ import { readFileSync } from 'node:fs';
 // the Medium image CDN are mocked here; vercel.json rewrites /feeds/medium to Medium in production.
 const feed = readFileSync('e2e/fixtures/medium-feed.xml', 'utf8');
 const vercel = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
-  headers: { source: string; headers: { key: string; value: string }[] }[];
+  headers: { source: string; has?: unknown[]; headers: { key: string; value: string }[] }[];
 };
 const csp = (
   vercel.headers
-    .find((h) => h.source === '/((?!(?:storybook|coverage|playwright)(?:/|$)).*)')
+    .find((h) => h.source === '/((?!(?:storybook|coverage|playwright)(?:/|$)).*)' && h.has)
     ?.headers.find((h) => h.key === 'Content-Security-Policy')?.value ?? ''
 ).replace('upgrade-insecure-requests', '');
 // A 1×1 transparent PNG.
@@ -54,7 +54,8 @@ test('/blog lists the Medium articles with live Medium covers, under the product
     'https://medium.com/@sample/typed-apis-you-a-field-guide-0a1b2c3d4e5f',
   );
   await expect(page.getByRole('link', { name: 'Short note' })).toBeVisible();
-  await expect(page.locator('main img').first()).toHaveAttribute(
+  // The first article's cover (the hero's portrait comes before the list).
+  await expect(page.locator('.blog-all img').first()).toHaveAttribute(
     'src',
     'https://cdn-images-1.medium.com/max/1024/1*sample-cover.png',
   );

@@ -11,4 +11,3 @@ export {
   serviceTitleResolver,
 } from './service.resolver';
 export { ServicesRepository } from './services.repository';
-export { SkillsRepository } from './skills.repository';

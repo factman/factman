@@ -1,4 +1,4 @@
-// SEO check on the prerendered pages (ETE-112): every page has one title, its own description, a
+// SEO check on the prerendered pages (ETE-112, audited in ETE-128): every page has one title, its own description, a
 // canonical URL on the production origin, and the Open Graph and Twitter tags with the image, its
 // size and alt. The not-found page is noindex with no canonical URL; a preview build is noindex
 // everywhere. Runs in pnpm test:build (preview) and pnpm test:build-production.
@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { BUILD_VARIANT, DIST } from './inline-scripts.mjs';
+import { DIST, PREVIEW_LIKE } from './inline-scripts.mjs';
 
 const site = JSON.parse(readFileSync('src/data/site.json', 'utf8'));
 const projects = JSON.parse(readFileSync('src/data/projects.json', 'utf8'));
@@ -56,7 +56,7 @@ function head(html) {
   };
 }
 
-const robots = BUILD_VARIANT === 'preview' ? 'noindex' : site.robots;
+const robots = PREVIEW_LIKE ? 'noindex' : site.robots;
 
 test('every page has one title, its own description and a canonical URL', () => {
   const descriptions = new Map();
@@ -137,7 +137,7 @@ test('sitemap.xml lists every indexable page by its canonical URL, and not the 4
 
 test('robots.txt disallows a preview, and points to the sitemap in production', () => {
   const txt = readFileSync(join(DIST, 'robots.txt'), 'utf8');
-  if (BUILD_VARIANT === 'preview') assert.match(txt, /^Disallow: \/$/m);
+  if (PREVIEW_LIKE) assert.match(txt, /^Disallow: \/$/m);
   else assert.ok(txt.includes(`Sitemap: ${site.url}/sitemap.xml`), txt);
 });
 
@@ -159,11 +159,94 @@ test('the home page describes the Person and the WebSite, with a city and countr
   assert.ok(person.sameAs.length > 0);
 });
 
-test('each service page describes its Service, provided by the Person', () => {
+test('each service page describes its Service, provided by the Person, with breadcrumbs', () => {
   for (const s of services) {
-    const data = jsonLd(`/services/${s.slug}`);
-    assert.equal(data['@type'], 'Service', s.slug);
-    assert.equal(data.name, s.title);
-    assert.equal(data.provider['@id'], `${site.url}/#person`);
+    const path = `/services/${s.slug}`;
+    const [service, crumbs] = jsonLd(path)['@graph'];
+    assert.equal(service['@type'], 'Service', s.slug);
+    assert.equal(service.name, s.title);
+    assert.equal(service.provider['@id'], `${site.url}/#person`);
+    checkBreadcrumbs(crumbs, ['Home', 'Services', s.title], path);
+  }
+});
+
+test('each project page describes its work by the Person, with breadcrumbs (ETE-128)', () => {
+  for (const p of projects) {
+    const path = `/projects/${p.slug}`;
+    const [work, crumbs] = jsonLd(path)['@graph'];
+    const open = p.visibility === 'public' && p.links.source;
+    assert.equal(work['@type'], open ? 'SoftwareSourceCode' : 'CreativeWork', p.slug);
+    assert.equal(work.name, p.title);
+    assert.equal(work.description, p.summary);
+    assert.equal(work.url, `${site.url}${path}`);
+    assert.equal(work.author['@id'], `${site.url}/#person`);
+    assert.equal(work.codeRepository, open ? p.links.source : undefined, p.slug);
+    if (p.visibility === 'private') assert.equal(work.sameAs, undefined, p.slug);
+    checkBreadcrumbs(crumbs, ['Home', 'Projects', p.title], path);
+  }
+});
+
+/** A BreadcrumbList whose items are, in order, the named pages, each a prerendered page. */
+function checkBreadcrumbs(list, names, path) {
+  assert.equal(list['@type'], 'BreadcrumbList', path);
+  const items = list.itemListElement;
+  assert.deepEqual(
+    items.map((i) => i.name),
+    names,
+    path,
+  );
+  items.forEach((item, i) => {
+    assert.equal(item['@type'], 'ListItem');
+    assert.equal(item.position, i + 1);
+    assert.ok(
+      PAGES.some((page) => item.item === `${site.url}${page}`),
+      `${path}: ${item.item}`,
+    );
+  });
+  assert.equal(items.at(-1).item, `${site.url}${path}`, path);
+}
+
+test('every structured-data block is valid JSON-LD on schema.org', () => {
+  for (const path of PAGES) {
+    const data = jsonLd(path);
+    if (!data) continue;
+    assert.equal(data['@context'], 'https://schema.org', path);
+    for (const node of data['@graph'] ?? [data])
+      assert.ok(node['@type'], `${path}: a node has no @type`);
+  }
+});
+
+test('every page has its own title and exactly one h1 (ETE-128)', () => {
+  const titles = new Map();
+  for (const path of [...PAGES, '/404']) {
+    const html = readFileSync(path === '/404' ? join(DIST, '404.html') : file(path), 'utf8');
+    const h1 = html.match(/<h1[\s>]/g)?.length ?? 0;
+    assert.equal(h1, 1, `${path}: ${h1} h1 elements`);
+    const [title] = head(html).titles;
+    assert.ok(!titles.has(title), `${path} repeats the title of ${titles.get(title)}`);
+    titles.set(title, path);
+  }
+});
+
+test('every internal link and asset on every page resolves to a built file (ETE-128)', () => {
+  const exists = (path) => {
+    const clean = decodeURIComponent(path.split(/[?#]/)[0]).replace(/\/$/, '');
+    if (clean === '') return existsSync(join(DIST, 'index.html'));
+    return (
+      existsSync(join(DIST, clean, 'index.html')) ||
+      (existsSync(join(DIST, clean)) && !clean.endsWith('/'))
+    );
+  };
+  for (const path of [...PAGES, '/404']) {
+    const html = readFileSync(path === '/404' ? join(DIST, '404.html') : file(path), 'utf8');
+    for (const [, url] of html.matchAll(/\s(?:href|src)="(\/(?!\/)[^"]*)"/g)) {
+      assert.ok(exists(decode(url)), `${path} links to ${url}, which isn't built`);
+    }
+    // <base href="/"> makes bare file names (scripts, styles) root-relative.
+    for (const [, url] of html.matchAll(
+      /\s(?:href|src)="((?:chunk|main|styles|polyfills)-[^"]+)"/g,
+    )) {
+      assert.ok(exists(`/${url}`), `${path} loads ${url}, which isn't built`);
+    }
   }
 });

@@ -18,7 +18,7 @@ describe('CoreModule', () => {
     setup('production');
     const site = TestBed.inject(SITE);
     expect(site.name).toBe('Odunayo Mohammed');
-    // site.json's own value: noindex until launch (ETE-235), then index.
+    // site.json's own value: index since launch (ETE-235).
     expect(site.robots).toBe(siteJson.robots);
     expect(site.analytics.enabled).toBe(true);
     // Tests run in dev mode, where analytics stays off (ng serve never loads GTM).

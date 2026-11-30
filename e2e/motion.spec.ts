@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { stubGoogle } from './fixtures/google';
+
 // ETE-26: reveal on scroll, and reduced motion.
 test('sections below the fold reveal as they scroll into view', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 500 });
@@ -19,6 +21,8 @@ test('sections below the fold reveal as they scroll into view', async ({ page })
 test('the prerendered page is never hidden, even without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
+  // Without JavaScript the page shows GTM's <noscript> iframe; nothing reaches Google.
+  await stubGoogle(page);
   await page.goto('/');
   await expect(page.locator('#contact .section-layout-body')).not.toHaveClass(/fm-reveal/);
   await expect(page.locator('#contact .section-layout-body')).toHaveCSS('opacity', '1');

@@ -2,6 +2,8 @@ import { provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import { ANALYTICS_TRACKER, CLOCK } from '@shared';
+
 import { SchedulerModal } from './scheduler-modal';
 
 const EMBED = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ0-abc_123?gv=true';
@@ -54,5 +56,39 @@ describe('SchedulerModal', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(closed).toHaveBeenCalled();
+  });
+
+  it('reports opening, closing with time open, and the new-tab link', async () => {
+    const track = vi.fn();
+    let now = 0;
+    const { container } = await render(SchedulerModal, {
+      inputs: { open: true, src: EMBED, fallbackUrl: FALLBACK, serviceId: 'devops' },
+      providers: [
+        provideRouter([]),
+        { provide: ANALYTICS_TRACKER, useValue: { track } },
+        { provide: CLOCK, useValue: () => new Date(now) },
+      ],
+    });
+    expect(track).toHaveBeenCalledWith('scheduler_open', { service_id: 'devops' });
+    container.querySelector('iframe')!.dispatchEvent(new Event('load'));
+    await userEvent.click(screen.getByRole('link', { name: /Open in a new tab/ }));
+    expect(track).toHaveBeenCalledWith('scheduler_external_click', { service_id: 'devops' });
+    now = 75_000;
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(track).toHaveBeenCalledWith('scheduler_close', {
+      service_id: 'devops',
+      loaded: true,
+      open_duration: '1-4m',
+    });
+    expect(track.mock.calls.filter(([name]) => name === 'scheduler_open')).toHaveLength(1);
+  });
+
+  it('sends nothing while it stays closed', async () => {
+    const track = vi.fn();
+    await render(SchedulerModal, {
+      inputs: { open: false, src: EMBED, fallbackUrl: FALLBACK },
+      providers: [provideRouter([]), { provide: ANALYTICS_TRACKER, useValue: { track } }],
+    });
+    expect(track).not.toHaveBeenCalled();
   });
 });

@@ -2,9 +2,12 @@ import { provideRouter } from '@angular/router';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import type { SiteNavItem } from '@shared';
+import { ANALYTICS_TRACKER, type SiteNavItem } from '@shared';
 
 import { SiteHeader } from './site-header';
+
+/** Any URL renders nothing, so clicking a link in a test navigates without an error. */
+const ANY_ROUTE = [{ path: '**', children: [] }];
 
 const nav: SiteNavItem[] = [
   { id: 'about', label: 'About', anchor: '#about' },
@@ -139,6 +142,18 @@ describe('SiteHeader', () => {
     expect(menuNav()).toBeNull();
   });
 
+  it('stays open when focus goes nowhere, as a Safari tap on a panel link does (ETE-124)', async () => {
+    await renderHeader();
+    await userEvent.click(menuButton());
+    const about = within(menuNav()!).getByRole('link', { name: 'About' });
+    expect(document.activeElement).toBe(about);
+    // Safari does not focus a tapped link: the focused item blurs with no relatedTarget first.
+    about.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+    expect(menuNav()).toBeTruthy();
+    await userEvent.click(within(menuNav()!).getByRole('link', { name: 'Contact' }));
+    expect(menuNav()).toBeNull();
+  });
+
   it('closes the menu before asking for the résumé, with focus back on the menu button', async () => {
     const { resume } = await renderHeader();
     await userEvent.click(menuButton());
@@ -147,5 +162,41 @@ describe('SiteHeader', () => {
     expect(resume).toHaveBeenCalledOnce();
     expect(menuNav()).toBeNull();
     expect(document.activeElement).toBe(menuButton());
+  });
+});
+
+describe('SiteHeader analytics (cta_click)', () => {
+  it('sends cta_click from "Book a service" with location header', async () => {
+    const track = vi.fn();
+    await render(`<fm-site-header [nav]="nav" current="home" theme="light" />`, {
+      imports: [SiteHeader],
+      providers: [provideRouter(ANY_ROUTE), { provide: ANALYTICS_TRACKER, useValue: { track } }],
+      componentProperties: { nav },
+    });
+    const link = screen.getAllByRole('link', { name: /Book a service/ })[0];
+    link.addEventListener('click', (e) => e.preventDefault());
+    await userEvent.click(link);
+    expect(track).toHaveBeenCalledWith('cta_click', {
+      cta_id: 'book_a_service',
+      location: 'header',
+    });
+  });
+
+  it('sends nav_click from the navbar and from the menu', async () => {
+    const track = vi.fn();
+    await render(`<fm-site-header [nav]="nav" current="projects" theme="light" />`, {
+      imports: [SiteHeader],
+      providers: [provideRouter(ANY_ROUTE), { provide: ANALYTICS_TRACKER, useValue: { track } }],
+      componentProperties: { nav },
+    });
+    document.head.append(phone);
+    await userEvent.click(primary().getByRole('link', { name: 'Services' }));
+    expect(track).toHaveBeenCalledWith('nav_click', { item_id: 'services', location: 'header' });
+    await userEvent.click(menuButton());
+    await userEvent.click(within(menuNav()!).getByRole('link', { name: 'Contact' }));
+    expect(track).toHaveBeenCalledWith('nav_click', {
+      item_id: 'contact',
+      location: 'mobile_menu',
+    });
   });
 });

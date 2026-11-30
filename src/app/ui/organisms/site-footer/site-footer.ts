@@ -10,15 +10,18 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { CLOCK, type Link, prefersReducedMotion } from '@shared';
-import { Button, Divider, Logo, iconArrowUp, iconTerminal } from '@ui/atoms';
+import { CLOCK, ctaId, type Link, prefersReducedMotion, Track } from '@shared';
+import { Button } from '@ui/atoms/button/button';
+import { Divider } from '@ui/atoms/divider/divider';
+import { iconArrowUp, iconTerminal } from '@ui/atoms/icon/icons';
+import { Logo } from '@ui/atoms/logo/logo';
 import {
   type Availability,
   AvailabilityBadge,
-  SocialLinks,
-  TerminalSignOff,
-  type Theme,
-} from '@ui/molecules';
+} from '@ui/molecules/availability-badge/availability-badge';
+import { SocialLinks } from '@ui/molecules/social-links/social-links';
+import { TerminalSignOff } from '@ui/molecules/terminal-sign-off/terminal-sign-off';
+import { type Theme } from '@ui/molecules/theme-toggle/theme-toggle';
 
 /** A link in the footer's Explore column: an app path such as `/services` or `/privacy`. */
 export interface SiteFooterLink {
@@ -46,7 +49,16 @@ export interface SiteFooterResume {
   // site-footer* classes are this component's.
   encapsulation: ViewEncapsulation.None,
   styleUrl: './site-footer.scss',
-  imports: [AvailabilityBadge, Button, Divider, Logo, RouterLink, SocialLinks, TerminalSignOff],
+  imports: [
+    AvailabilityBadge,
+    Button,
+    Divider,
+    Logo,
+    RouterLink,
+    SocialLinks,
+    TerminalSignOff,
+    Track,
+  ],
   host: { style: 'display: contents' },
   templateUrl: './site-footer.html',
 })
@@ -56,6 +68,8 @@ export class SiteFooter {
   readonly tagline = input.required<string>();
   /** Explore links: pages such as Services, Projects, Blog, Privacy. */
   readonly nav = input.required<readonly SiteFooterLink[]>();
+  /** A nav link's analytics id, from its label ("Services" → `services`). */
+  protected readonly navId = ctaId;
   readonly resumes = input.required<readonly SiteFooterResume[]>();
   readonly email = input.required<string>();
   /** Where and when, e.g. "Lagos, Nigeria · WAT (UTC+1)". */

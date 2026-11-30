@@ -24,6 +24,7 @@
     [service]="service().title"
     [src]="embed"
     [fallbackUrl]="service().booking.schedulerUrl"
+    [serviceId]="service().slug"
     (closed)="schedulerOpen.set(false)"
   />
 }

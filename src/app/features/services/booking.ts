@@ -1,8 +1,9 @@
 import { contact } from '@data/contact';
 import { profile } from '@data/profile';
 import { type AnalyticsEvent, type BookingChannel, formatPhone } from '@shared';
-import { iconCalendar, iconMail, iconPhoneCall, iconWhatsapp } from '@ui/atoms';
-import type { BookingPerson, Channel } from '@ui/molecules';
+import { iconCalendar, iconMail, iconPhoneCall, iconWhatsapp } from '@ui/atoms/icon/icons';
+import type { BookingPerson } from '@ui/molecules/booking-card/booking-card';
+import type { Channel } from '@ui/molecules/channel-card/channel-card';
 
 /** service_enquiry for the Services page's general channels (no one service). */
 const enquiry = (channel: BookingChannel): AnalyticsEvent => ({
@@ -51,7 +52,10 @@ export function bookingChannels(): Channel[] {
 /** Who you'll talk to, on a service's BookingCard. */
 export const bookingPerson = (): BookingPerson => ({
   name: profile.name,
-  photo: '/assets/profile/odunayo-hero-360.webp',
+  // The canvas's BookingCard avatar (profile.json bookingPhoto), at its smallest export.
+  photo: profile.bookingPhoto
+    ? `/assets/${profile.bookingPhoto.src.replace(/\.[a-z]+$/, '')}-360.webp`
+    : '/assets/profile/odunayo-hero-360.webp',
   // contact.json's time zone (Africa/Lagos) as people say it.
   meta: `${profile.headline} · ${contact.city}, WAT (UTC+1)`,
 });

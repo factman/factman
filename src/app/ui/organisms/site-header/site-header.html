@@ -8,12 +8,18 @@
         aria-label="Odunayo Mohammed, home"
         (click)="goHome($event)"
       >
-        <fm-logo type="odunayo" [size]="36" [theme]="theme()" />
+        <fm-logo type="name" [size]="36" [theme]="theme()" />
       </a>
 
       <nav class="site-header-nav site-header-desktop" aria-label="Primary">
         @for (link of links(); track link.id) {
-          <fm-nav-link [href]="link.href" [label]="link.label" [active]="link.active" size="sm" />
+          <fm-nav-link
+            [href]="link.href"
+            [label]="link.label"
+            [active]="link.active"
+            size="sm"
+            [fmTrack]="{ name: 'nav_click', params: { item_id: link.id, location: 'header' } }"
+          />
         }
       </nav>
 
@@ -30,7 +36,12 @@
         </span>
         <fm-theme-toggle [theme]="theme()" (themeChange)="themeChange.emit($event)" />
         <span class="site-header-desktop">
-          <fm-button variant="primary" size="sm" href="/services" [trailingIcon]="icons.arrowRight"
+          <fm-button
+            variant="primary"
+            size="sm"
+            href="/services"
+            [trailingIcon]="icons.arrowRight"
+            [fmTrack]="bookCta"
             >Book a service</fm-button
           >
         </span>
@@ -51,7 +62,12 @@
     @if (menuOpen()) {
       <nav #panel [id]="menuId" class="site-header-menu site-header-mobile" aria-label="Menu">
         @for (link of links(); track link.id) {
-          <fm-nav-link [href]="link.href" [label]="link.label" [active]="link.active" />
+          <fm-nav-link
+            [href]="link.href"
+            [label]="link.label"
+            [active]="link.active"
+            [fmTrack]="{ name: 'nav_click', params: { item_id: link.id, location: 'mobile_menu' } }"
+          />
         }
         <div class="site-header-menu-actions">
           <fm-button
@@ -62,7 +78,12 @@
             (pressed)="requestResume()"
             >Résumé</fm-button
           >
-          <fm-button variant="primary" size="lg" href="/services" [trailingIcon]="icons.arrowRight"
+          <fm-button
+            variant="primary"
+            size="lg"
+            href="/services"
+            [trailingIcon]="icons.arrowRight"
+            [fmTrack]="bookCta"
             >Book a service</fm-button
           >
         </div>

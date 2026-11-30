@@ -15,8 +15,6 @@ export const DATA_FILES = [
   'clients',
 ] as const;
 
-export type DataFileName = (typeof DATA_FILES)[number];
-
 export const DATA_DIR = 'src/data';
 export const SCHEMA_DIR = 'src/data/schemas';
 /** Asset paths in the data (logo, cover, gallery, photo.src, …) are relative to this folder. */

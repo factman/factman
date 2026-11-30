@@ -6,9 +6,10 @@ import {
   input,
 } from '@angular/core';
 
-import type { Service } from '@shared';
-import { Button, iconArrowRight } from '@ui/atoms';
-import { ServiceCard } from '@ui/molecules';
+import { ctaEvent, type Service, Track } from '@shared';
+import { Button } from '@ui/atoms/button/button';
+import { iconArrowRight } from '@ui/atoms/icon/icons';
+import { ServiceCard } from '@ui/molecules/service-card/service-card';
 
 /** What a tile needs of a service. */
 export type GridService = Pick<Service, 'slug' | 'title' | 'summary' | 'icon' | 'deliverables'>;
@@ -40,11 +41,14 @@ export function relatedServices<T extends { slug: string }>(
   // services-grid* classes are this component's.
   encapsulation: ViewEncapsulation.None,
   styleUrl: './services-grid.scss',
-  imports: [Button, ServiceCard],
+  imports: [Button, ServiceCard, Track],
   host: { style: 'display: contents' },
   templateUrl: './services-grid.html',
 })
 export class ServicesGrid {
+  /** A call to action's `cta_click` event. */
+  protected readonly cta = ctaEvent;
+
   readonly services = input.required<readonly GridService[]>();
   /** Shows at most this many. */
   readonly limit = input<number>();

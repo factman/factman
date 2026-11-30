@@ -1,51 +1,18 @@
 /**
- * Google Tag Manager plumbing for AnalyticsService (ETE-120): the gtag-style command queue, the
- * script loader behind its own Trusted Types policy, and clearing GA's cookies on withdrawal.
+ * Google Tag Manager plumbing for AnalyticsService (ETE-120): the gtag-style command queue, and
+ * clearing GA's cookies on withdrawal. GTM's script is in src/index.html.
  */
 
-/** The Trusted Types policy that may set GTM's script URL (listed in the CSP's `trusted-types`). */
-export const GTM_POLICY = 'fm-gtm';
-
-/** A GTM container ID, as site.json holds it. */
-export const GTM_ID = /^GTM-[A-Z0-9]+$/;
-
-/** The only script URL the `fm-gtm` policy accepts. */
-const GTM_URL = /^https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-[A-Z0-9]+$/;
+/**
+ * The attribute the prerender sets on <html> on builds with analytics on: `gtm` in production,
+ * `gtm-debug` on the dev branch's build (GA4 debug mode). src/index.html's GTM snippet runs only
+ * where it is set.
+ */
+export const GTM_MARK = 'data-analytics';
 
 export type DataLayerWindow = Window & {
   dataLayer?: unknown[];
-  trustedTypes?: TrustedTypesFactory;
 } & Record<`ga-disable-${string}`, boolean | undefined>;
-
-interface ScriptUrlPolicy {
-  createScriptURL(input: string): unknown;
-}
-interface TrustedTypesFactory {
-  createPolicy(name: string, rules: { createScriptURL(input: string): string }): ScriptUrlPolicy;
-}
-
-/** One policy per window: a CSP without `'allow-duplicates'` refuses a second by the same name. */
-const policies = new WeakMap<TrustedTypesFactory, ScriptUrlPolicy | null>();
-
-function gtmPolicy(win: DataLayerWindow): ScriptUrlPolicy | null {
-  const factory = win.trustedTypes;
-  if (!factory) return null;
-  if (!policies.has(factory)) {
-    let policy: ScriptUrlPolicy | null = null;
-    try {
-      policy = factory.createPolicy(GTM_POLICY, {
-        createScriptURL: (input) => {
-          if (!GTM_URL.test(input)) throw new TypeError(`${GTM_POLICY}: refused ${input}`);
-          return input;
-        },
-      });
-    } catch {
-      // The CSP doesn't list the policy: assign the plain string, and the CSP reports it.
-    }
-    policies.set(factory, policy);
-  }
-  return policies.get(factory) ?? null;
-}
 
 /** The data layer, created on first use. */
 export function dataLayer(win: DataLayerWindow): unknown[] {
@@ -62,21 +29,6 @@ function asArguments(...command: unknown[]): IArguments {
 /** Queues a gtag command (`consent`, `set`, …), as Google's `gtag()` does. */
 export function gtag(win: DataLayerWindow, ...command: unknown[]): void {
   dataLayer(win).push(asArguments(...command));
-}
-
-/**
- * Adds GTM's script (`gtm.js?id=…`, async) to the <head>, after the `gtm.js` start event, as
- * Google's snippet does. The URL goes through the `fm-gtm` policy.
- */
-export function loadGtm(win: DataLayerWindow, doc: Document, id: string): void {
-  if (!GTM_ID.test(id)) throw new Error(`analytics: "${id}" is not a GTM container ID`);
-  dataLayer(win).push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-  const url = `https://www.googletagmanager.com/gtm.js?id=${id}`;
-  const script = doc.createElement('script');
-  script.async = true;
-  script.id = 'fm-gtm';
-  (script as { src: unknown }).src = gtmPolicy(win)?.createScriptURL(url) ?? url;
-  doc.head.append(script);
 }
 
 /** GA4's cookies: `_ga`, `_ga_<id>`, and the older `_gid` and `_gat*`. */

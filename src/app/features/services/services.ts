@@ -2,18 +2,16 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { ServicesRepository } from '@core/data';
 import { profile } from '@data/profile';
 import { countWord, portraitSources } from '@shared';
-import { IconRegistry, iconCalendar, iconGrid } from '@ui/atoms';
-import { SERVICE_ICONS } from '@ui/molecules';
-import {
-  BookingChannels,
-  FaqSection,
-  type HeroAction,
-  PageHero,
-  ProcessSection,
-  SchedulerModal,
-  ServicesGrid,
-} from '@ui/organisms';
-import { SectionLayout } from '@ui/templates';
+import { IconRegistry } from '@ui/atoms/icon/icon-registry';
+import { iconCalendar, iconGrid } from '@ui/atoms/icon/icons';
+import { SERVICE_ICONS } from '@ui/molecules/service-card/service-icons';
+import { BookingChannels } from '@ui/organisms/booking-channels/booking-channels';
+import { FaqSection } from '@ui/organisms/faq-section/faq-section';
+import { type HeroAction, PageHero } from '@ui/organisms/page-hero/page-hero';
+import { ProcessSection } from '@ui/organisms/process-section/process-section';
+import { SchedulerModal } from '@ui/organisms/scheduler-modal/scheduler-modal';
+import { ServicesGrid } from '@ui/organisms/services-grid/services-grid';
+import { SectionLayout } from '@ui/templates/section-layout/section-layout';
 
 import { bookingChannels } from './booking';
 import { ENGAGEMENT_STEPS, SERVICES_FAQ } from './services-content';
@@ -63,9 +61,11 @@ export class ServicesPage {
         : []),
     { label: 'Browse services', href: '#catalogue', leadingIcon: iconGrid, variant: 'secondary' },
   ];
-  protected readonly photo = profile.aboutPhoto && {
-    ...portraitSources(profile.aboutPhoto),
-    sizes: '(min-width: 1024px) 420px, (min-width: 768px) 360px, 300px',
+  /** The canvas's Services hero portrait (three-quarter view facing left). */
+  protected readonly photo = profile.servicesPhoto && {
+    ...portraitSources(profile.servicesPhoto),
+    sizes:
+      '(min-width: 1280px) 420px, (min-width: 1024px) 350px, (min-width: 768px) 360px, min(calc(80vw - 26px), 300px)',
   };
 
   protected readonly steps = ENGAGEMENT_STEPS;
@@ -73,7 +73,7 @@ export class ServicesPage {
   protected readonly channels = bookingChannels();
   protected readonly bookingPhoto = profile.contactPhoto && {
     ...portraitSources(profile.contactPhoto),
-    sizes: '(min-width: 768px) 640px, 100vw',
+    sizes: '(min-width: 1024px) 810px, (min-width: 768px) 1080px, calc(100vw - 32px)',
   };
 
   /** "Schedule a call" from the hero or the booking channels. */

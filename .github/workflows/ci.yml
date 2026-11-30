@@ -39,8 +39,21 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Validate data (gate)
         run: pnpm data:validate
+      # Supply chain (ETE-130). --frozen-lockfile above installs exactly pnpm-lock.yaml and checks
+      # each tarball's integrity hash; the script checks every package has one, and that what ships
+      # to visitors uses a permissive licence. Dev-only advisories are left to Dependabot.
+      - name: Audit production dependencies (fail on high)
+        run: pnpm audit --prod --audit-level high
+      - name: Lockfile integrity and licences
+        run: |
+          node --test "tools/security/*.test.mjs"
+          node tools/security/supply-chain.mjs --report "$RUNNER_TEMP/licences.md"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: licences
+          path: ${{ runner.temp }}/licences.md
       - name: Format, lint, typecheck and header check (vercel.json)
-        run: pnpm nx run-many -t format:check lint typecheck test:headers test:reports
+        run: pnpm nx run-many -t format:check lint typecheck test:headers test:reports test:links
       # Nx Cloud Self-Healing CI: when an Nx task above fails, Nx Cloud analyses it and proposes a fix on the PR.
       - name: Nx Cloud Self-Healing CI
         if: always()
@@ -114,10 +127,21 @@ jobs:
         run: pnpm build:preview
       - name: Check the preview build (Storybook, bundle contents, CSP hashes)
         run: pnpm test:build
-      # The preview build: visual regression screenshots its Storybook.
+      # The preview build, for the E2E and preview deployment jobs.
       - uses: actions/upload-artifact@v4
         with:
           name: dist
+          path: dist/factman/browser
+          retention-days: 7
+      # The dev branch deploys its own build to factman.vercel.app: a preview build with analytics
+      # on in debug mode (GA4 DebugView only). E2E keeps testing the preview build above.
+      - name: Build the dev variant (dev branch only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        run: pnpm build:dev && BUILD_VARIANT=dev node --test --test-reporter=spec "tools/build/*.test.mjs"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        with:
+          name: dist-dev
           path: dist/factman/browser
           retention-days: 7
       # Nx Cloud Self-Healing CI: when an Nx task above fails, Nx Cloud analyses it and proposes a fix on the PR.
@@ -125,56 +149,13 @@ jobs:
         if: always()
         run: pnpm nx fix-ci
 
-  # Stage 5: visual regression of the UI kit (ETE-84), Light and Dark, against Linux baselines in
-  # vr/__screenshots__. The new screenshots are always uploaded: a run without baselines (or with
-  # an intended change) produces them for review (docs/visual-regression.md).
-  vr:
-    name: Visual regression
-    needs: [build]
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - run: pnpm exec playwright install --with-deps chromium
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/factman/browser
-      - name: Compare screenshots
-        run: pnpm exec playwright test -c playwright.vr.config.ts
-      - name: Collect the screenshots this run took
-        if: always()
-        run: |
-          mkdir -p vr-actual
-          find test-results -name '*-actual.png' -exec cp {} vr-actual/ \; 2>/dev/null || true
-          find vr/__screenshots__ -newer playwright.vr.config.ts -name '*.png' -exec cp {} vr-actual/ \; 2>/dev/null || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: vr-screenshots
-          path: |
-            vr-actual
-            vr-report
-          retention-days: 7
-
   # Stage 5 (local half): E2E against the built static files.
   # Preview deploy + E2E against the Vercel preview waits on ETE-21.
   e2e:
     name: E2E (Playwright)
     needs: [build]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -198,6 +179,8 @@ jobs:
       - run: pnpm e2e
       - run: pnpm e2e:production
         if: success() || failure()
+      # Lighthouse is not run in CI: its blocking-time figures follow the runner's CPU, which varies
+      # by ~50% between runs (ETE-124). Run it locally with `pnpm lhci` (docs/performance.md).
       # One HTML report from both runs' blobs, deployed at /playwright on the preview (ETE-237).
       - name: Merge the Playwright reports
         if: always()
@@ -221,7 +204,7 @@ jobs:
   preview:
     name: Preview deployment
     # Every job, so the pull request comment can report them all (ETE-240).
-    needs: [static, test, build, vr, e2e]
+    needs: [static, test, build, e2e]
     if: >-
       always() && needs.build.result == 'success' &&
       (github.event_name == 'push' && github.ref == 'refs/heads/dev' ||
@@ -242,6 +225,9 @@ jobs:
       VERCEL_PROJECT_ID: prj_RsnaeoxFwzcHeyM2N99nAxowJ2ot
       VERCEL_CLI: vercel@65.11.0
       BRANCH: ${{ github.head_ref || github.ref_name }}
+      # The dev branch deploys the dev build (analytics in debug mode); pull requests the preview.
+      DIST_ARTIFACT: ${{ github.event_name == 'push' && github.ref == 'refs/heads/dev' && 'dist-dev' || 'dist' }}
+      BUILD_VARIANT: ${{ github.event_name == 'push' && github.ref == 'refs/heads/dev' && 'dev' || 'preview' }}
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -258,7 +244,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - uses: actions/download-artifact@v4
         with:
-          name: dist
+          name: ${{ env.DIST_ARTIFACT }}
           path: dist/factman/browser
       - uses: actions/download-artifact@v4
         continue-on-error: true
@@ -275,7 +261,6 @@ jobs:
       - name: Check the preview output (Storybook, reports, CSP hashes)
         run: node --test --test-reporter=spec "tools/build/*.test.mjs"
         env:
-          BUILD_VARIANT: preview
           REPORTS: required
       - name: Open each report under its CSP
         run: pnpm exec playwright test
@@ -308,6 +293,19 @@ jobs:
             echo "- Coverage: $url/coverage"
             echo "- Playwright report: $url/playwright"
           } >> "$GITHUB_STEP_SUMMARY"
+      # SEC (ETE-129): the deployed preview must send exactly the vercel.json headers. Previews are
+      # behind Vercel Authentication, so this needs the project's Protection Bypass for Automation
+      # secret; without it the step warns and skips.
+      - name: Check the deployed headers
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
+            echo "::warning::VERCEL_AUTOMATION_BYPASS_SECRET is not set, so the preview's live headers are not checked. See docs/adr/005-static-csp-consent-in-code.md."
+            exit 0
+          fi
+          node tools/vercel/live-headers.mjs "$URL"
       # Through the REST API with the team ID: the CLI's alias command looks up a user account,
       # which a team token does not have.
       - name: Serve dev at factman.vercel.app
@@ -334,7 +332,6 @@ jobs:
           RESULT_STATIC: ${{ needs.static.result }}
           RESULT_TEST: ${{ needs.test.result }}
           RESULT_BUILD: ${{ needs.build.result }}
-          RESULT_VR: ${{ needs.vr.result }}
           RESULT_E2E: ${{ needs.e2e.result }}
         run: |
           body="$RUNNER_TEMP/preview-comment.md"

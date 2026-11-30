@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { ServicesRepository } from '@core/data';
-import { StructuredData } from '@core/seo';
+import { breadcrumbList, StructuredData } from '@core/seo';
 import { site } from '@data/site';
 import { profile } from '@data/profile';
 import {
@@ -17,17 +17,19 @@ import {
   portraitSources,
   type Service,
 } from '@shared';
-import { Button, IconRegistry, iconArrowRight, iconCalendar, iconMail } from '@ui/atoms';
-import { type BookingChannel, SERVICE_ICONS } from '@ui/molecules';
+import { Button } from '@ui/atoms/button/button';
+import { IconRegistry } from '@ui/atoms/icon/icon-registry';
+import { iconArrowRight, iconCalendar, iconMail } from '@ui/atoms/icon/icons';
+import { type BookingChannel } from '@ui/molecules/booking-card/booking-card';
+import { SERVICE_ICONS } from '@ui/molecules/service-card/service-icons';
+import { type HeroAction, PageHero } from '@ui/organisms/page-hero/page-hero';
+import { SchedulerModal } from '@ui/organisms/scheduler-modal/scheduler-modal';
 import {
-  type HeroAction,
-  PageHero,
   priceLabel,
-  SchedulerModal,
   ServiceDetailBody,
-  ServicesGrid,
-} from '@ui/organisms';
-import { SectionLayout } from '@ui/templates';
+} from '@ui/organisms/service-detail-body/service-detail-body';
+import { ServicesGrid } from '@ui/organisms/services-grid/services-grid';
+import { SectionLayout } from '@ui/templates/section-layout/section-layout';
 
 import { bookingPerson } from './booking';
 
@@ -72,9 +74,11 @@ export class ServiceDetailPage {
   protected readonly all = inject(ServicesRepository).all();
   protected readonly person = bookingPerson();
   protected readonly arrow = iconArrowRight;
-  protected readonly photo = profile.aboutPhoto && {
-    ...portraitSources(profile.aboutPhoto),
-    sizes: '(min-width: 1024px) 420px, (min-width: 768px) 360px, 300px',
+  /** The canvas's service detail hero portrait. */
+  protected readonly photo = profile.servicePhoto && {
+    ...portraitSources(profile.servicePhoto),
+    sizes:
+      '(min-width: 1280px) 420px, (min-width: 1024px) 350px, (min-width: 768px) 360px, min(calc(80vw - 26px), 300px)',
   };
   protected readonly schedulerOpen = signal(false);
   private readonly tracker = inject(ANALYTICS_TRACKER);
@@ -96,7 +100,14 @@ export class ServiceDetailPage {
   constructor() {
     inject(IconRegistry).register(SERVICE_ICONS);
     const data = inject(StructuredData);
-    effect(() => data.set(serviceStructuredData(this.service(), profile.name, site.url)));
+    effect(() =>
+      data.set({
+        '@graph': [
+          serviceStructuredData(this.service(), profile.name, site.url),
+          breadcrumbList(this.crumbs(), site.url, `${site.url}/services/${this.service().slug}`),
+        ],
+      }),
+    );
     // service_view for each service shown (the route reuses the page between services).
     effect(() => this.tracker.track('service_view', { service_id: this.service().slug }));
   }

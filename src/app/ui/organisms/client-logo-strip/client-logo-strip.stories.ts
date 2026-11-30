@@ -7,7 +7,7 @@ const CLIENTS: StripClient[] = [
   {
     id: 1,
     name: 'Simple Finance',
-    logo: 'clients/simple-finance.png',
+    logo: 'clients/simple-finance.webp',
     plate: 'light',
     ratio: 3.596,
     website: 'https://simplefinance.ng',
@@ -15,7 +15,7 @@ const CLIENTS: StripClient[] = [
   {
     id: 2,
     name: 'ETeam Technology',
-    logo: 'clients/eteam-technology.png',
+    logo: 'clients/eteam-technology.webp',
     plate: 'light',
     ratio: 1.074,
     website: 'https://eteam.ng',
@@ -31,7 +31,7 @@ const CLIENTS: StripClient[] = [
   {
     id: 4,
     name: 'Travoofy',
-    logo: 'clients/travoofy.png',
+    logo: 'clients/travoofy.webp',
     plate: 'light',
     ratio: 3.42,
     website: 'https://travoofy.com',
@@ -39,7 +39,7 @@ const CLIENTS: StripClient[] = [
   {
     id: 10,
     name: 'Internopay',
-    logo: 'clients/internopay.png',
+    logo: 'clients/internopay.webp',
     plate: 'dark',
     ratio: 5.325,
     website: 'https://www.internopay.com',
@@ -47,7 +47,7 @@ const CLIENTS: StripClient[] = [
   {
     id: 12,
     name: 'SunTrust Bank',
-    logo: 'clients/suntrust-bank.png',
+    logo: 'clients/suntrust-bank.webp',
     plate: 'light',
     ratio: 1.084,
     website: 'https://suntrustng.com',

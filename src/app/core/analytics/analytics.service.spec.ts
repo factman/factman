@@ -28,7 +28,12 @@ class Page {}
 const ON = { enabled: true, gtmId: 'GTM-TEST1', ga4Id: 'G-TEST1' };
 
 const setup = (
-  analytics: { enabled: boolean; gtmId: string | null; ga4Id: string | null } = ON,
+  analytics: {
+    enabled: boolean;
+    debug?: boolean;
+    gtmId: string | null;
+    ga4Id: string | null;
+  } = ON,
   platform = 'browser',
 ) => {
   TestBed.configureTestingModule({
@@ -81,45 +86,46 @@ describe('AnalyticsService', () => {
       expect(layer()).toEqual([]);
     });
 
-    it('loads nothing after Accept necessary', () => {
+    it('sends nothing after Accept necessary, and keeps GA4 off', () => {
       const { analytics, consent } = setup();
       decide(consent, 'declineAll');
       analytics.track('cta_click', { cta_id: 'book', location: 'hero' });
       expect(gtmScripts()).toHaveLength(0);
       expect(layer()).toEqual([]);
+      expect(win['ga-disable-G-TEST1']).toBe(true);
     });
   });
 
   describe('after Accept all', () => {
-    it('queues the consent state, then loads GTM once', () => {
+    it('queues one consent update, granted, and switches GA4 on (GTM is in the HTML)', () => {
       const { consent } = setup();
       decide(consent, 'acceptAll');
       decide(consent, 'acceptAll');
-      expect(gtmScripts()).toHaveLength(1);
-      expect((gtmScripts()[0] as HTMLScriptElement).src).toBe(
-        'https://www.googletagmanager.com/gtm.js?id=GTM-TEST1',
-      );
-      expect((gtmScripts()[0] as HTMLScriptElement).async).toBe(true);
-      expect(commands()[0]).toEqual([
-        'consent',
-        'default',
-        {
-          analytics_storage: 'granted',
-          ad_storage: 'denied',
-          ad_user_data: 'denied',
-          ad_personalization: 'denied',
-        },
+      // GTM's script is in src/index.html (ETE-120); the service never adds it.
+      expect(gtmScripts()).toHaveLength(0);
+      expect(commands()).toEqual([
+        [
+          'consent',
+          'update',
+          {
+            analytics_storage: 'granted',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+          },
+        ],
       ]);
-      expect(events()[0]).toMatchObject({ event: 'gtm.js' });
       expect(win['ga-disable-G-TEST1']).toBe(false);
     });
 
-    it('loads GTM on the first page for a visitor who allowed it before', () => {
+    it('switches GA4 on and sends the first page for a visitor who allowed it before', () => {
       setup().consent.acceptAll();
       TestBed.resetTestingModule();
       delete win.dataLayer;
+      win['ga-disable-G-TEST1'] = true; // as the page's snippet leaves it until consent applies
       setup();
-      expect(gtmScripts()).toHaveLength(1);
+      expect(win['ga-disable-G-TEST1']).toBe(false);
+      expect(events().filter((e) => e['event'] === 'page_view')).toHaveLength(1);
     });
 
     it('sends each page once, with its path only: no fragment or query', async () => {
@@ -158,7 +164,6 @@ describe('AnalyticsService', () => {
       consent.acceptAll();
       analytics.track('consent_update', { analytics: true, source: 'prompt' });
       expect(commands()[0]?.[0]).toBe('consent');
-      expect(gtmScripts()).toHaveLength(1);
     });
 
     it('drops events whose parameters look like personal data', () => {
@@ -193,7 +198,7 @@ describe('AnalyticsService', () => {
       expect(layer()).toHaveLength(before);
     });
 
-    it('turns it back on when allowed again in the same page view, without a second GTM', () => {
+    it('turns it back on when allowed again in the same page view', () => {
       const { consent } = setup();
       decide(consent, 'acceptAll');
       decide(consent, 'declineAll');
@@ -204,7 +209,6 @@ describe('AnalyticsService', () => {
         expect.objectContaining({ analytics_storage: 'granted' }),
       ]);
       expect(win['ga-disable-G-TEST1']).toBe(false);
-      expect(gtmScripts()).toHaveLength(1);
     });
 
     it("deletes GA's cookies left from an earlier visit", () => {
@@ -212,6 +216,30 @@ describe('AnalyticsService', () => {
       const { consent } = setup();
       decide(consent, 'declineAll');
       expect(document.cookie).not.toMatch(/_ga/);
+    });
+  });
+
+  describe('debug mode (the dev branch build)', () => {
+    it('logs each consent update, page view and event to the console', () => {
+      const debug = vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+      const { analytics, consent } = setup({ ...ON, debug: true });
+      decide(consent, 'acceptAll');
+      analytics.track('cta_click', { cta_id: 'book', location: 'hero' });
+      expect(debug.mock.calls.map((c) => c[0])).toEqual([
+        '[analytics] consent update',
+        '[analytics] page_view',
+        '[analytics] cta_click',
+      ]);
+      debug.mockRestore();
+    });
+
+    it('logs nothing in production', () => {
+      const debug = vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+      const { analytics, consent } = setup();
+      decide(consent, 'acceptAll');
+      analytics.track('cta_click', { cta_id: 'book', location: 'hero' });
+      expect(debug).not.toHaveBeenCalled();
+      debug.mockRestore();
     });
   });
 
@@ -230,14 +258,6 @@ describe('AnalyticsService', () => {
       analytics.track('cta_click', { cta_id: 'book', location: 'hero' });
       expect(gtmScripts()).toHaveLength(0);
       expect(layer()).toEqual([]);
-    });
-
-    it('without a GTM container ID: events reach the data layer, no script loads', () => {
-      const { analytics, consent } = setup({ ...ON, gtmId: null });
-      decide(consent, 'acceptAll');
-      analytics.track('cta_click', { cta_id: 'book', location: 'hero' });
-      expect(gtmScripts()).toHaveLength(0);
-      expect(events()).toEqual([{ event: 'cta_click', cta_id: 'book', location: 'hero' }]);
     });
   });
 });

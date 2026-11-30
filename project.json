@@ -22,6 +22,16 @@
     "sync:github": {
       "command": "tsx scripts/github/sync-github.ts"
     },
+    "analytics:gtm": {
+      "command": "tsx scripts/analytics/gtm-container.ts",
+      "inputs": [
+        "{projectRoot}/src/app/shared/analytics/analytics-events.ts",
+        "{projectRoot}/src/data/site.json",
+        "{projectRoot}/scripts/analytics/**/*.ts"
+      ],
+      "outputs": ["{projectRoot}/docs/analytics/gtm-container.json"],
+      "cache": true
+    },
     "data:hero-code": {
       "command": "tsx scripts/data/generate-hero-code.ts"
     },
@@ -37,7 +47,9 @@
       "inputs": [
         "{projectRoot}/scripts/resume/**/*",
         "{projectRoot}/public/resumes/**/*",
-        { "env": "VERCEL_ENV" },
+        {
+          "env": "VERCEL_ENV"
+        },
         "production",
         {
           "dependentTasksOutputFiles": "**/*"
@@ -57,7 +69,9 @@
       "inputs": [
         "{projectRoot}/scripts/resume/**/*",
         "{projectRoot}/public/resumes/**/*",
-        { "env": "VERCEL_ENV" },
+        {
+          "env": "VERCEL_ENV"
+        },
         "production",
         {
           "dependentTasksOutputFiles": "**/*"
@@ -121,7 +135,8 @@
         "source",
         "{projectRoot}/docs/component-inventory.md",
         "{projectRoot}/docs/data-reference.md",
-        "{projectRoot}/docs/interaction-and-motion.md"
+        "{projectRoot}/docs/interaction-and-motion.md",
+        "{projectRoot}/docs/analytics/gtm-container.json"
       ]
     },
     "test:lint-rules": {
@@ -137,6 +152,11 @@
       "command": "node --test --test-reporter=spec tools/vercel/headers.test.mjs",
       "cache": true,
       "inputs": ["{projectRoot}/tools/vercel/**/*", "{projectRoot}/vercel.json", "sharedGlobals"]
+    },
+    "test:links": {
+      "command": "node --test --test-reporter=spec tools/links/check-links.test.mjs",
+      "cache": true,
+      "inputs": ["{projectRoot}/tools/links/**/*", "sharedGlobals"]
     },
     "test:reports": {
       "command": "node --test --test-reporter=spec \"tools/reports/*.test.mjs\"",
@@ -265,16 +285,6 @@
     "ds:icons": {
       "command": "tsx scripts/design-system/build-icons.ts"
     },
-    "vr": {
-      "command": "playwright test -c playwright.vr.config.ts",
-      "dependsOn": ["build-preview"],
-      "cache": false
-    },
-    "vr:update": {
-      "command": "playwright test -c playwright.vr.config.ts --update-snapshots",
-      "dependsOn": ["build-preview"],
-      "cache": false
-    },
     "build:resumes": {
       "command": "tsx scripts/resume/build-resumes.ts"
     },
@@ -291,6 +301,29 @@
       "outputs": ["{projectRoot}/dist/resumes"],
       "options": {
         "command": "node --import tsx scripts/resume/render-html.ts"
+      }
+    },
+    "build-dev": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": ["data:validate", "data:types", "build-storybook"],
+      "inputs": [
+        "{projectRoot}/scripts/resume/**/*",
+        "{projectRoot}/public/resumes/**/*",
+        {
+          "env": "VERCEL_ENV"
+        },
+        "production",
+        {
+          "dependentTasksOutputFiles": "**/*"
+        },
+        "{projectRoot}/tools/build/add-storybook.mjs",
+        "{projectRoot}/tools/build/not-found-page.mjs",
+        "{projectRoot}/tools/build/seo-files.mjs"
+      ],
+      "outputs": ["{projectRoot}/dist/factman"],
+      "options": {
+        "command": "tsx scripts/resume/check-resumes.ts && ng build --configuration production,dev && node tools/build/not-found-page.mjs && BUILD_VARIANT=dev node tools/build/seo-files.mjs && node tools/build/add-storybook.mjs"
       }
     }
   }

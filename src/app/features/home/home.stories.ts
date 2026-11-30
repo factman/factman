@@ -24,6 +24,13 @@ type Story = StoryObj<Home>;
 
 export const Default: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('heading', { level: 1, name: 'Odunayo Mohammed' })).toBeVisible();
+    // The hero's block loads at once on a client-side render (ETE-124), in its own chunk.
+    await expect(
+      await canvas.findByRole(
+        'heading',
+        { level: 1, name: 'Odunayo Mohammed' },
+        { timeout: 5_000 },
+      ),
+    ).toBeVisible();
   },
 };

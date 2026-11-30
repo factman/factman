@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { test } from 'node:test';
 
 const dist = 'dist/factman/browser';
@@ -97,11 +98,44 @@ test('the home page prerenders its deferred sections in full (ETE-114)', () => {
 
 test('the terminal host and its commands are a lazy chunk, not in the initial bundle (FR-36)', () => {
   // The commands' text (terminal-commands.ts): the host, its commands and the data they read load
-  // with the terminal. The Terminal organism itself is in the shared UI kit chunk with the others.
+  // with the terminal.
   const marker = 'Preview and download them in the';
   for (const f of initial) assert.ok(!read(f).includes(marker), `the terminal is in ${f}`);
   assert.ok(
     js.some((f) => !initial.has(f) && read(f).includes(marker)),
     'no lazy chunk holds the terminal',
   );
+});
+
+// Performance budgets (PF, ETE-126): the JavaScript each prerendered page downloads at once (its
+// entry script and modulepreloads), gzipped. Angular's own "initial" budget (angular.json) covers
+// the app's initial files; this covers what each route adds. Pages import each UI component from
+// its own file, so a page loads only the components it renders. Each ceiling is about 5 KB over the
+// page's size when it was last measured (ETE-272: 131 to 152 KB); a page that grows past it fails
+// the build.
+const JS_BUDGET_KB = {
+  'index.html': 145,
+  'services/index.html': 150,
+  'projects/index.html': 157,
+  'blog/index.html': 150,
+  'privacy/index.html': 142,
+  '404.html': 136,
+};
+const gzipKb = (files) =>
+  [...files].reduce(
+    (kb, f) =>
+      kb + gzipSync(readFileSync(join(dist, f.replace(/^\//, ''))), { level: 9 }).length / 1024,
+    0,
+  );
+
+test('each page stays within its JavaScript budget (gzip, ETE-126)', () => {
+  const rows = Object.entries(JS_BUDGET_KB).map(([page, budget]) => {
+    const kb = gzipKb(loads(page));
+    return { page, kb: Math.round(kb * 10) / 10, budget };
+  });
+  console.log(
+    `\n${rows.map((r) => `${r.page.padEnd(22)} ${String(r.kb).padStart(6)} KB gz  (budget ${r.budget})`).join('\n')}\n`,
+  );
+  for (const r of rows)
+    assert.ok(r.kb <= r.budget, `${r.page}: ${r.kb} KB gz, budget ${r.budget} KB`);
 });

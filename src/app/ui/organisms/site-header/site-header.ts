@@ -16,19 +16,13 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { prefersReducedMotion, ScrollSpy, type SiteNavItem } from '@shared';
-import {
-  Button,
-  IconButton,
-  Logo,
-  NavLink,
-  type NavLinkActive,
-  iconArrowRight,
-  iconClose,
-  iconFileText,
-  iconMenu,
-} from '@ui/atoms';
-import { type Theme, ThemeToggle } from '@ui/molecules';
+import { ctaEvent, prefersReducedMotion, ScrollSpy, type SiteNavItem, Track } from '@shared';
+import { Button } from '@ui/atoms/button/button';
+import { IconButton } from '@ui/atoms/icon-button/icon-button';
+import { iconArrowRight, iconClose, iconFileText, iconMenu } from '@ui/atoms/icon/icons';
+import { Logo } from '@ui/atoms/logo/logo';
+import { NavLink, type NavLinkActive } from '@ui/atoms/nav-link/nav-link';
+import { type Theme, ThemeToggle } from '@ui/molecules/theme-toggle/theme-toggle';
 
 /** The page the header sits on: the home page uses section anchors, the others use routes. */
 export type SiteHeaderPage = 'home' | 'services' | 'projects' | 'blog' | 'other';
@@ -62,11 +56,14 @@ const DESKTOP_QUERY = '(min-width: 1024px)';
   // site-header* classes are this component's; it also rounds the design system's buttons.
   encapsulation: ViewEncapsulation.None,
   styleUrl: './site-header.scss',
-  imports: [Button, IconButton, Logo, NavLink, RouterLink, ThemeToggle],
+  imports: [Button, IconButton, Logo, NavLink, RouterLink, ThemeToggle, Track],
   host: { style: 'display: contents', '(document:click)': 'clickOutside($event)' },
   templateUrl: './site-header.html',
 })
 export class SiteHeader {
+  /** "Book a service" in the bar and in the menu (`cta_click`, location `header`). */
+  protected readonly bookCta = ctaEvent('Book a service', 'header');
+
   readonly nav = input.required<readonly SiteNavItem[]>();
   readonly current = input<SiteHeaderPage>('other');
   readonly theme = input.required<Theme>();
@@ -179,10 +176,15 @@ export class SiteHeader {
     this.closeMenu(true);
   }
 
-  /** Focus left the header (Tab past the panel's last item): close the panel where focus went. */
+  /**
+   * Focus moved out of the header (Tab past the panel's last item): close the panel. Focus that
+   * goes nowhere (no `relatedTarget`) is not leaving: Safari does not focus a tapped link, so a
+   * tap on a panel link blurs the focused item first, and closing then would remove the link
+   * before its click lands (ETE-124). A click outside closes it instead (`clickOutside`).
+   */
   private focusOut(event: FocusEvent, root: HTMLElement): void {
     const next = event.relatedTarget as Node | null;
-    if (next && root.contains(next)) return;
+    if (!next || root.contains(next)) return;
     this.closeMenu();
   }
 

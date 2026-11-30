@@ -1,12 +1,43 @@
 import {
-  ANALYTICS_EVENT_NAMES,
+  ctaEvent,
+  ctaId,
   type AnalyticsEvent,
   type AnalyticsEventName,
   checkParams,
   KEY_EVENTS,
   messageLengthBucket,
+  openDurationBucket,
 } from './analytics-events';
 import type { AnalyticsTracker } from './tracker';
+
+/** Every event name: `satisfies` keeps each one a catalogue key. */
+const ANALYTICS_EVENT_NAMES = [
+  'cta_click',
+  'section_view',
+  'project_open',
+  'project_link_click',
+  'project_access_request',
+  'service_view',
+  'service_enquiry',
+  'blog_click',
+  'contact_click',
+  'contact_copy',
+  'phone_reveal',
+  'contact_form_start',
+  'contact_form_submit',
+  'resume_download',
+  'resume_preview_open',
+  'resume_variant_switch',
+  'resume_open_pdf',
+  'filter_used',
+  'theme_toggle',
+  'terminal_command',
+  'scheduler_open',
+  'scheduler_close',
+  'scheduler_external_click',
+  'nav_click',
+  'consent_update',
+] as const satisfies readonly AnalyticsEventName[];
 
 describe('analytics event catalogue', () => {
   it('lists every event, once, as snake_case of at most 40 characters', () => {
@@ -52,6 +83,15 @@ describe('analytics event catalogue', () => {
     expect(sent).toHaveLength(4);
   });
 
+  it('buckets how long a dialog stayed open', () => {
+    expect(openDurationBucket(0)).toBe('0-9s');
+    expect(openDurationBucket(9_999)).toBe('0-9s');
+    expect(openDurationBucket(10_000)).toBe('10-59s');
+    expect(openDurationBucket(60_000)).toBe('1-4m');
+    expect(openDurationBucket(299_999)).toBe('1-4m');
+    expect(openDurationBucket(300_000)).toBe('5m+');
+  });
+
   it('buckets message lengths instead of sending text', () => {
     expect(messageLengthBucket(0)).toBe('0-49');
     expect(messageLengthBucket(49)).toBe('0-49');
@@ -75,6 +115,21 @@ describe('analytics event catalogue', () => {
       [{ topic: { nested: true } }, 'topic'],
     ])('rejects personal data or free text: %j', (params, key) => {
       expect(checkParams(params)).toBe(key);
+    });
+  });
+});
+
+describe('ctaId / ctaEvent', () => {
+  it('makes a snake_case id from a label', () => {
+    expect(ctaId('Book a service')).toBe('book_a_service');
+    expect(ctaId('  Get the résumé → ')).toBe('get_the_resume');
+    expect(ctaId('GitHub profile')).toBe('github_profile');
+  });
+
+  it('builds a cta_click event', () => {
+    expect(ctaEvent('View projects', 'hero')).toEqual({
+      name: 'cta_click',
+      params: { cta_id: 'view_projects', location: 'hero' },
     });
   });
 });

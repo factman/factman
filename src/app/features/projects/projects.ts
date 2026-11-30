@@ -3,17 +3,17 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProjectsRepository } from '@core/data';
 import { contact } from '@data/contact';
-import type { Project } from '@shared';
-import { iconArrowRight, iconGithub } from '@ui/atoms';
+import { profile } from '@data/profile';
+import { portraitSources, type Project } from '@shared';
+import { iconArrowRight, iconGithub } from '@ui/atoms/icon/icons';
+import { CtaBanner } from '@ui/organisms/cta-banner/cta-banner';
+import { type HeroAction, PageHero } from '@ui/organisms/page-hero/page-hero';
 import {
-  CtaBanner,
   fromQueryParams,
-  type HeroAction,
-  PageHero,
-  ProjectGallery,
   type ProjectFilter,
   toQueryParams,
-} from '@ui/organisms';
+} from '@ui/organisms/project-gallery/project-filter';
+import { ProjectGallery } from '@ui/organisms/project-gallery/project-gallery';
 import { map } from 'rxjs';
 
 const GITHUB = contact.links.find((l) => l.id === 'github')?.url;
@@ -42,6 +42,17 @@ export class ProjectsPage {
   });
 
   protected readonly crumbs = [{ label: 'Home', href: '/' }, { label: 'Projects' }];
+  /** The canvas's Projects hero: the desk photo, framed (16:9). */
+  protected readonly media = profile.projectsPhoto && {
+    ...portraitSources(profile.projectsPhoto),
+    framed: true,
+    sizes: '(min-width: 1280px) 450px, (min-width: 1024px) 330px, min(calc(100vw - 58px), 535px)',
+  };
+  /** The CtaBanner's portrait. */
+  protected readonly ctaPhoto = profile.ctaPhoto && {
+    ...portraitSources(profile.ctaPhoto),
+    sizes: '220px',
+  };
   protected readonly ctaActions: HeroAction[] = [
     { label: 'Book a service', href: '/services', trailingIcon: iconArrowRight },
     ...(GITHUB ? [{ label: 'GitHub', href: GITHUB, leadingIcon: iconGithub }] : []),

@@ -1,0 +1,11 @@
+// Holds the footer's place until it loads (a client-rendered page only; prerendered pages have
+// the footer already), so the viewport trigger has something to watch.
+.site-footer-placeholder {
+  min-block-size: 1px;
+}
+
+// The header's space until it loads on a client-rendered page (prerendered pages have the header
+// already), so nothing below it moves when it arrives.
+.site-header-placeholder {
+  block-size: calc(var(--navbar-height) + 2 * var(--padding-sm));
+}

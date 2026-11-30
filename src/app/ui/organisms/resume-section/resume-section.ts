@@ -7,11 +7,12 @@ import {
 } from '@angular/core';
 
 import type { ResumeDownload } from '@shared';
-import { ResumeCard, SectionHeader } from '@ui/molecules';
+import { ResumeCard } from '@ui/molecules/resume-card/resume-card';
+import { SectionHeader } from '@ui/molecules/section-header/section-header';
 
 /**
  * The résumé block inside About (FR-43, the canvas's AboutSection `#resume`): a level-3 header and
- * one ResumeCard per résumé, with its first page as the thumbnail. Preview and Download emit the
+ * one ResumeCard per résumé (its portrait, file name, pages, size and update date). Preview and Download emit the
  * résumé's slug; the page opens the ResumePreviewModal or downloads the PDF. The page registers
  * RESUME_ICONS.
  * @level organism
