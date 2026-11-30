@@ -46,12 +46,12 @@ export class ProjectsPage {
   protected readonly media = profile.projectsPhoto && {
     ...portraitSources(profile.projectsPhoto),
     framed: true,
-    sizes: '(min-width: 1024px) 560px, 100vw',
+    sizes: '(min-width: 1280px) 450px, (min-width: 1024px) 330px, min(calc(100vw - 58px), 535px)',
   };
   /** The CtaBanner's portrait. */
   protected readonly ctaPhoto = profile.ctaPhoto && {
     ...portraitSources(profile.ctaPhoto),
-    sizes: '(min-width: 1024px) 320px, 240px',
+    sizes: '220px',
   };
   protected readonly ctaActions: HeroAction[] = [
     { label: 'Book a service', href: '/services', trailingIcon: iconArrowRight },

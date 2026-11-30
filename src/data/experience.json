@@ -4,7 +4,7 @@
     "organization": "Simple Finance",
     "legalName": "Simple Finance Company Limited",
     "website": "https://simplefinance.ng",
-    "logo": "clients/simple-finance.png",
+    "logo": "clients/simple-finance.webp",
     "roles": [
       {
         "id": "simple-finance-cto",
@@ -88,7 +88,7 @@
     "id": "eteam-technology",
     "organization": "ETeam Technology",
     "website": "https://eteam.ng",
-    "logo": "clients/eteam-technology.png",
+    "logo": "clients/eteam-technology.webp",
     "roles": [
       {
         "id": "eteam-cto",
@@ -224,7 +224,7 @@
     "id": "travoofy",
     "organization": "Travoofy",
     "website": "https://travoofy.com",
-    "logo": "clients/travoofy.png",
+    "logo": "clients/travoofy.webp",
     "roles": [
       {
         "id": "travoofy-cto",
@@ -289,7 +289,7 @@
     "id": "386konsult",
     "organization": "386konsult",
     "website": "https://386konsult.com",
-    "logo": "clients/386konsult.png",
+    "logo": "clients/386konsult.webp",
     "roles": [
       {
         "id": "386konsult-cto",
@@ -313,7 +313,7 @@
     "id": "abuad",
     "organization": "Afe Babalola University",
     "website": "https://www.abuad.edu.ng",
-    "logo": "clients/abuad.png",
+    "logo": "clients/abuad.webp",
     "roles": [
       {
         "id": "abuad-it-support",
@@ -343,7 +343,7 @@
     "id": "peace-mass-transit",
     "organization": "Peace Mass Transit",
     "website": "https://pmt.ng",
-    "logo": "clients/peace-mass-transit.png",
+    "logo": "clients/peace-mass-transit.webp",
     "roles": [
       {
         "id": "pmt-it-consultant",
@@ -384,7 +384,7 @@
     "id": "jit-solutions",
     "organization": "JIT Solutions",
     "website": "https://jitsolutions.org",
-    "logo": "clients/jit-solutions.png",
+    "logo": "clients/jit-solutions.webp",
     "roles": [
       {
         "id": "jit-web-developer",

@@ -6,7 +6,7 @@
     "name": "Simple Finance",
     "type": "company",
     "website": "https://simplefinance.ng",
-    "logo": "clients/simple-finance.png",
+    "logo": "clients/simple-finance.webp",
     "plate": "light",
     "ratio": 3.596,
     "source": "https://simplefinance.ng/wp-content/uploads/2025/09/PS-Logo-SimpleFi.png"
@@ -18,7 +18,7 @@
     "name": "ETeam Technology",
     "type": "company",
     "website": "https://eteam.ng",
-    "logo": "clients/eteam-technology.png",
+    "logo": "clients/eteam-technology.webp",
     "plate": "light",
     "ratio": 1.074,
     "source": "https://eteam.ng/preview.png"
@@ -42,7 +42,7 @@
     "name": "Travoofy",
     "type": "company",
     "website": "https://travoofy.com",
-    "logo": "clients/travoofy.png",
+    "logo": "clients/travoofy.webp",
     "plate": "light",
     "ratio": 3.42,
     "source": "https://travoofy.com/static/media/logo.a0b0dbfe0a5874134cff.png"
@@ -54,7 +54,7 @@
     "name": "Appiawave",
     "type": "company",
     "website": "https://www.appiawave.com",
-    "logo": "clients/appiawave.png",
+    "logo": "clients/appiawave.webp",
     "plate": "light",
     "ratio": 1,
     "source": "https://www.appiawave.com/assets/icon-512.png"
@@ -66,7 +66,7 @@
     "name": "386konsult",
     "type": "company",
     "website": "https://386konsult.com",
-    "logo": "clients/386konsult.png",
+    "logo": "clients/386konsult.webp",
     "plate": "light",
     "ratio": 3.404,
     "source": "https://386konsult.com/logo/MAIN%20LOGO.png"
@@ -78,7 +78,7 @@
     "name": "ABUAD",
     "type": "company",
     "website": "https://www.abuad.edu.ng",
-    "logo": "clients/abuad.png",
+    "logo": "clients/abuad.webp",
     "plate": "light",
     "ratio": 0.766,
     "source": "https://portal.abuad.edu.ng/admin/images/Logo.png"
@@ -90,7 +90,7 @@
     "name": "Peace Mass Transit",
     "type": "company",
     "website": "https://pmt.ng",
-    "logo": "clients/peace-mass-transit.png",
+    "logo": "clients/peace-mass-transit.webp",
     "plate": "light",
     "ratio": 3.522,
     "source": "https://images.seeklogo.com/logo-png/49/1/peace-mass-transit-logo-png_seeklogo-491774.png"
@@ -102,7 +102,7 @@
     "name": "JIT Solutions",
     "type": "company",
     "website": "https://jitsolutions.org",
-    "logo": "clients/jit-solutions.png",
+    "logo": "clients/jit-solutions.webp",
     "plate": "light",
     "ratio": 0.875,
     "source": "https://jitsolutions.org/new/advert/1639205061f121d135f39f03e48da5fe5e8ced5b0a.jpg"
@@ -114,7 +114,7 @@
     "name": "Internopay",
     "type": "company",
     "website": "https://www.internopay.com",
-    "logo": "clients/internopay.png",
+    "logo": "clients/internopay.webp",
     "plate": "dark",
     "ratio": 5.325,
     "source": "https://www.internopay.com/_next/static/media/LogoWithText.84fd53cf.svg"
@@ -126,7 +126,7 @@
     "name": "Circo",
     "type": "company",
     "website": "https://circo.live",
-    "logo": "clients/circo.png",
+    "logo": "clients/circo.webp",
     "plate": "dark",
     "ratio": 3.084,
     "source": "https://circo.live/images/circo-logo.webp"
@@ -138,7 +138,7 @@
     "name": "SunTrust Bank",
     "type": "client",
     "website": "https://suntrustng.com",
-    "logo": "clients/suntrust-bank.png",
+    "logo": "clients/suntrust-bank.webp",
     "plate": "light",
     "ratio": 1.084,
     "source": "https://suntrustng.com/wp-content/uploads/2021/06/cropped-SUNTRUST-LOGO-1.png"
@@ -150,7 +150,7 @@
     "name": "Cloudax",
     "type": "company",
     "website": "https://www.cloudax.io",
-    "logo": "clients/cloudax.png",
+    "logo": "clients/cloudax.webp",
     "plate": "light",
     "ratio": 1.406,
     "source": "https://cloudax.io/clodaxlogo-color.png"
@@ -162,7 +162,7 @@
     "name": "Gifti App",
     "type": "client",
     "website": "https://apps.apple.com/ng/app/gifti-app/id6447131857",
-    "logo": "clients/gifti-app.png",
+    "logo": "clients/gifti-app.webp",
     "plate": "light",
     "ratio": 1,
     "source": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/7d/78/fa/7d78fa9b-12cb-cd71-4a0d-d6625f619ade/Placeholder.mill/400x400bb.webp"
@@ -174,7 +174,7 @@
     "name": "AirtimeFlip",
     "type": "client",
     "website": "https://airtimeflip.com",
-    "logo": "clients/airtimeflip.png",
+    "logo": "clients/airtimeflip.webp",
     "plate": "light",
     "ratio": 1.484,
     "source": "https://airtimeflip.com/icon-512x512.png"

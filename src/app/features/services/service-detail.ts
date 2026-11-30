@@ -77,7 +77,8 @@ export class ServiceDetailPage {
   /** The canvas's service detail hero portrait. */
   protected readonly photo = profile.servicePhoto && {
     ...portraitSources(profile.servicePhoto),
-    sizes: '(min-width: 1024px) 420px, (min-width: 768px) 360px, 300px',
+    sizes:
+      '(min-width: 1280px) 420px, (min-width: 1024px) 350px, (min-width: 768px) 360px, min(calc(80vw - 26px), 300px)',
   };
   protected readonly schedulerOpen = signal(false);
   private readonly tracker = inject(ANALYTICS_TRACKER);

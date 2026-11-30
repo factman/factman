@@ -32,7 +32,7 @@ const experience = [
     id: 'simple-finance',
     organization: 'Simple Finance',
     website: 'https://simplefinance.ng',
-    logo: 'clients/simple-finance.png',
+    logo: 'clients/simple-finance.webp',
     roles: [
       {
         id: 'sf-cto',
@@ -109,7 +109,7 @@ describe('careerGlance', () => {
 describe('darkLogos', () => {
   it('collects the logos that need the dark plate', () => {
     const set = darkLogos([
-      { logo: 'clients/a.png', plate: 'light' },
+      { logo: 'clients/a.webp', plate: 'light' },
       { logo: 'clients/b.svg', plate: 'dark' },
     ]);
     expect([...set]).toEqual(['clients/b.svg']);

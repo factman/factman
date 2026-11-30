@@ -64,7 +64,8 @@ export class ServicesPage {
   /** The canvas's Services hero portrait (three-quarter view facing left). */
   protected readonly photo = profile.servicesPhoto && {
     ...portraitSources(profile.servicesPhoto),
-    sizes: '(min-width: 1024px) 420px, (min-width: 768px) 360px, 300px',
+    sizes:
+      '(min-width: 1280px) 420px, (min-width: 1024px) 350px, (min-width: 768px) 360px, min(calc(80vw - 26px), 300px)',
   };
 
   protected readonly steps = ENGAGEMENT_STEPS;
@@ -72,7 +73,7 @@ export class ServicesPage {
   protected readonly channels = bookingChannels();
   protected readonly bookingPhoto = profile.contactPhoto && {
     ...portraitSources(profile.contactPhoto),
-    sizes: '(min-width: 768px) 640px, 100vw',
+    sizes: '(min-width: 1024px) 810px, (min-width: 768px) 1080px, calc(100vw - 32px)',
   };
 
   /** "Schedule a call" from the hero or the booking channels. */

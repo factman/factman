@@ -14,7 +14,7 @@ Lighthouse runs its mobile emulation (slow 4G, 4× CPU slowdown), the median of 
 
 Lighthouse was removed from CI (ETE-124): GitHub's runners vary by about 50% in CPU speed between runs (Lighthouse benchmark index ~2,400 to ~3,900), and blocking time followed the runner rather than the code, so the 200 ms budget passed or failed by chance. Run `pnpm lhci` locally before a change that adds JavaScript to a page. A developer laptop is faster than the slow 4G phone Lighthouse models (benchmark index ~4,500), so for a figure close to a slow runner's, raise the CPU slowdown to about 9×.
 
-JavaScript per page, gzipped: 131 KB (404) to 153 KB (`/projects`), down from 202 to 227 KB. Angular's initial bundle is 425 kB raw (119 KB gzipped): Angular itself and the router, with no UI kit.
+JavaScript per page, gzipped: 131 KB (404) to 152 KB (`/projects`), down from 202 to 227 KB. Angular's initial bundle is 425 kB raw (119 KB gzipped): Angular itself and the router, with no UI kit.
 
 ## What was fixed
 
@@ -32,12 +32,11 @@ JavaScript per page, gzipped: 131 KB (404) to 153 KB (`/projects`), down from 20
 - **The photo-hero pages' LCP and performance score warn rather than fail** (`/services`, a service page, `/projects`, `/blog`). Their LCP is the hero photo: it paints in about 0.1 s, but Lighthouse's simulation charges it with every script requested before then, about 3 s on slow 4G. Blocking time and every other budget stay errors there.
 - **SEO skips `is-crawlable` until launch.** The site is `noindex` on purpose until then. ETE-235 removes the skip.
 - **Best practices is 96.** Locally, the Vercel Web Analytics script 404s, because it is served only on Vercel. It still passes.
-- **Still to optimise** (Lighthouse estimates about 200 KB on the home page):
-  - client logos: PNGs up to 640 px wide, shown small;
-  - the profile photos' `sizes`, which pick a larger file than they need.
-
-  Both are in the follow-up, ETE-272.
+- **Images (ETE-272).**
+  - Client logos are WebP that fit in 320 × 96: twice their largest display size, 32 px high in the strip and 48 px tiles in the timeline. That's 106 KB in place of 558 KB of PNGs up to 640 px wide.
+  - Every photo's `sizes` now matches the width it renders at, measured at widths from 320 to 1600 px. For example, phones no longer budget a full `100vw` for photos inside padded cards, and the services booking photo no longer under-asks on desktop: it renders at 774 px against the old `640px`.
+  - Per-page JavaScript ceilings in `bundles.test.mjs` are about 5 KB over the measured sizes.
 
 - **WebKit and a click mid-hydration.** A link click that lands in the same instant its section starts hydrating is dropped by WebKit (Chromium and Firefox replay it). A visitor sees the section before clicking, so it has hydrated; the E2E test waits the same way.
 
-- **Accessibility: the services cards' "more →" in dark mode** has 4.26:1 contrast. It belongs to the WCAG audit (ETE-127), and is still to fix.
+- **Accessibility: the services cards' "more →" in dark mode** was 4.26:1 at 13 px. It now mixes in the text colour, as the blog card's "Read" does (ETE-272).

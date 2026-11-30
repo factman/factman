@@ -126,7 +126,8 @@ export class Home {
   };
   protected readonly aboutPhoto = profile.aboutPhoto && {
     ...portraitSources(profile.aboutPhoto),
-    sizes: '(min-width: 768px) 480px, 360px',
+    sizes:
+      '(min-width: 1280px) 455px, (min-width: 1024px) 370px, (min-width: 768px) 455px, min(calc(100vw - 58px), 335px)',
   };
   /*
    * The sections' view data is worked out the first time a section renders or hydrates, not when
@@ -222,7 +223,8 @@ export class Home {
   };
   protected readonly contactPhoto = profile.contactPhoto && {
     ...portraitSources(profile.contactPhoto),
-    sizes: '(min-width: 1024px) 560px, 100vw',
+    sizes:
+      '(min-width: 1024px) min(40vw, 545px), (min-width: 768px) calc(100vw - 90px), calc(100vw - 58px)',
   };
   /** The portrait beside the contact form's "Message ready". */
   protected readonly contactSentPhoto =

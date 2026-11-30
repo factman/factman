@@ -56,6 +56,12 @@
   color: var(--accent-default);
 }
 
+// In the dark theme --accent-default is 4.26:1 on the tile at 13px; mix in text colour, as the
+// blog card's "Read" does.
+:root[data-theme='dark'] .service-card-more {
+  color: color-mix(in srgb, var(--accent-default) 60%, var(--text-primary));
+}
+
 // The arrow nudges 3px right with the card's hover lift, only when motion is allowed (ETE-259).
 @media (prefers-reduced-motion: no-preference) {
   .service-card-more svg {

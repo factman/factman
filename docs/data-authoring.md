@@ -159,7 +159,7 @@ Roles live inside their organization in `experience.json`. A role with no `end` 
 
 ### Add a client or company logo
 
-1. Save the logo in `src/assets/clients/` with a kebab-case name, e.g. `acme.png` (SVG, PNG or WebP; transparent background, cropped to the artwork).
+1. Save the logo in `src/assets/clients/` with a kebab-case name, e.g. `acme.webp`: SVG if you have one, otherwise WebP with a transparent background, cropped to the artwork, and no bigger than 320 × 96 px. That's twice the largest size it is shown at: 32 px high in the logo strip and a 48 px tile in the timeline. Any image editor, or [Squoosh](https://squoosh.app), can resize a PNG and save it as WebP.
 2. Add an entry to `clients.json`:
 
 <!-- example: clients -->
@@ -172,7 +172,7 @@ Roles live inside their organization in `experience.json`. A role with no `end` 
   "name": "Acme",
   "type": "client",
   "website": "https://acme.example",
-  "logo": "clients/acme.png",
+  "logo": "clients/acme.webp",
   "plate": "light",
   "ratio": 3.2
 }
@@ -234,11 +234,11 @@ Every build checks that the committed PDFs match the data (`pnpm resume:check`) 
 | Where                                        | Format                         | Size                                        | Alt text                     |
 | -------------------------------------------- | ------------------------------ | ------------------------------------------- | ---------------------------- |
 | Profile photos (`src/assets/profile/`)       | WebP (JPEG or PNG work)        | Hero and About 720 × 900; contact 900 × 507 | Required; describe the photo |
-| Client logos (`src/assets/clients/`)         | SVG, else PNG or WebP          | At least 2× the display height; cropped     | The client `name` is used    |
+| Client logos (`src/assets/clients/`)         | SVG, else WebP                 | Fit in 320 × 96 (2× display); cropped       | The client `name` is used    |
 | Project images (`src/assets/projects/<id>/`) | WebP                           | Covers 1200 px wide                         | From the project title       |
 | Blog covers                                  | not stored: Medium serves them | —                                           | —                            |
 
-All paths in the data are relative to `src/assets`, without a leading slash (`clients/acme.png`). Validation fails if a referenced image doesn't exist.
+All paths in the data are relative to `src/assets`, without a leading slash (`clients/acme.webp`). Validation fails if a referenced image doesn't exist.
 
 ## For developers
 

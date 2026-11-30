@@ -7,7 +7,7 @@ const clients: StripClient[] = [
   {
     id: 1,
     name: 'Simple Finance',
-    logo: 'clients/simple-finance.png',
+    logo: 'clients/simple-finance.webp',
     plate: 'light',
     ratio: 3.6,
     website: 'https://simplefinance.ng',
