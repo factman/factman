@@ -27,7 +27,11 @@
     <span class="scheduler-modal-note"
       >Times show in your time zone. Google Calendar sends the confirmation.</span
     >
-    <fm-button variant="tertiary" [href]="fallbackUrl()" [trailingIcon]="external"
+    <fm-button
+      variant="tertiary"
+      [href]="fallbackUrl()"
+      [trailingIcon]="external"
+      [fmTrack]="externalEvent()"
       >Open in a new tab</fm-button
     >
   </div>

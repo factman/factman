@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { CLOCK, type Link, prefersReducedMotion } from '@shared';
+import { CLOCK, ctaId, type Link, prefersReducedMotion, Track } from '@shared';
 import { Button } from '@ui/atoms/button/button';
 import { Divider } from '@ui/atoms/divider/divider';
 import { iconArrowUp, iconTerminal } from '@ui/atoms/icon/icons';
@@ -49,7 +49,16 @@ export interface SiteFooterResume {
   // site-footer* classes are this component's.
   encapsulation: ViewEncapsulation.None,
   styleUrl: './site-footer.scss',
-  imports: [AvailabilityBadge, Button, Divider, Logo, RouterLink, SocialLinks, TerminalSignOff],
+  imports: [
+    AvailabilityBadge,
+    Button,
+    Divider,
+    Logo,
+    RouterLink,
+    SocialLinks,
+    TerminalSignOff,
+    Track,
+  ],
   host: { style: 'display: contents' },
   templateUrl: './site-footer.html',
 })
@@ -59,6 +68,8 @@ export class SiteFooter {
   readonly tagline = input.required<string>();
   /** Explore links: pages such as Services, Projects, Blog, Privacy. */
   readonly nav = input.required<readonly SiteFooterLink[]>();
+  /** A nav link's analytics id, from its label ("Services" → `services`). */
+  protected readonly navId = ctaId;
   readonly resumes = input.required<readonly SiteFooterResume[]>();
   readonly email = input.required<string>();
   /** Where and when, e.g. "Lagos, Nigeria · WAT (UTC+1)". */

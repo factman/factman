@@ -11,7 +11,15 @@
         <nav class="site-footer-column" aria-labelledby="site-footer-explore">
           <h2 id="site-footer-explore" class="site-footer-heading">Explore</h2>
           @for (link of nav(); track link.href) {
-            <a class="site-footer-link" [routerLink]="link.href">{{ link.label }}</a>
+            <a
+              class="site-footer-link"
+              [routerLink]="link.href"
+              [fmTrack]="{
+                name: 'nav_click',
+                params: { item_id: navId(link.label), location: 'footer' },
+              }"
+              >{{ link.label }}</a
+            >
           }
         </nav>
 
@@ -30,7 +38,12 @@
 
         <div class="site-footer-column site-footer-connect">
           <h2 class="site-footer-heading">Connect</h2>
-          <a class="site-footer-email" [attr.href]="mailto()">{{ email() }}</a>
+          <a
+            class="site-footer-email"
+            [attr.href]="mailto()"
+            [fmTrack]="{ name: 'contact_click', params: { channel: 'email' } }"
+            >{{ email() }}</a
+          >
           @if (location()) {
             <span class="site-footer-location">{{ location() }}</span>
           }

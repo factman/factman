@@ -6,6 +6,7 @@ import {
   checkParams,
   KEY_EVENTS,
   messageLengthBucket,
+  openDurationBucket,
 } from './analytics-events';
 import type { AnalyticsTracker } from './tracker';
 
@@ -21,6 +22,7 @@ const ANALYTICS_EVENT_NAMES = [
   'blog_click',
   'contact_click',
   'contact_copy',
+  'phone_reveal',
   'contact_form_start',
   'contact_form_submit',
   'resume_download',
@@ -30,6 +32,10 @@ const ANALYTICS_EVENT_NAMES = [
   'filter_used',
   'theme_toggle',
   'terminal_command',
+  'scheduler_open',
+  'scheduler_close',
+  'scheduler_external_click',
+  'nav_click',
   'consent_update',
 ] as const satisfies readonly AnalyticsEventName[];
 
@@ -75,6 +81,15 @@ describe('analytics event catalogue', () => {
     const event: AnalyticsEvent = { name: 'project_open', params: { project_id: 'pay' } };
     expect(event.name satisfies AnalyticsEventName).toBe('project_open');
     expect(sent).toHaveLength(4);
+  });
+
+  it('buckets how long a dialog stayed open', () => {
+    expect(openDurationBucket(0)).toBe('0-9s');
+    expect(openDurationBucket(9_999)).toBe('0-9s');
+    expect(openDurationBucket(10_000)).toBe('10-59s');
+    expect(openDurationBucket(60_000)).toBe('1-4m');
+    expect(openDurationBucket(299_999)).toBe('1-4m');
+    expect(openDurationBucket(300_000)).toBe('5m+');
   });
 
   it('buckets message lengths instead of sending text', () => {
