@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
-import { ProjectsRepository } from '@core/data';
 import { breadcrumbList, StructuredData } from '@core/seo';
 import { contact } from '@data/contact';
 import { profile } from '@data/profile';
+import { projects } from '@data/projects';
 import { site } from '@data/site';
 import { skills } from '@data/skills';
 import { ANALYTICS_TRACKER, type Project } from '@shared';
@@ -85,7 +85,7 @@ export class ProjectDetailPage {
   /** Bound from the route's resolved `project` data (withComponentInputBinding). */
   readonly project = input.required<Project>();
 
-  private readonly all = inject(ProjectsRepository).all();
+  private readonly all = projects;
   private readonly tracker = inject(ANALYTICS_TRACKER);
 
   constructor() {

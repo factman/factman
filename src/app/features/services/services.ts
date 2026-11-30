@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { ServicesRepository } from '@core/data';
 import { profile } from '@data/profile';
+import { services } from '@data/services';
 import { countWord, portraitSources } from '@shared';
 import { IconRegistry } from '@ui/atoms/icon/icon-registry';
 import { iconCalendar, iconGrid } from '@ui/atoms/icon/icons';
@@ -39,7 +39,7 @@ import { ENGAGEMENT_STEPS, SERVICES_FAQ } from './services-content';
   styleUrl: './services.scss',
 })
 export class ServicesPage {
-  protected readonly services = inject(ServicesRepository).all();
+  protected readonly services = services;
 
   /** Every service books through the same calendar (services.json `booking`). */
   protected readonly booking = this.services[0]?.booking;

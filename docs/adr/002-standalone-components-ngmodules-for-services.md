@@ -12,7 +12,7 @@ The PRD (sections 8 and 9) and the ETE-8, ETE-40 and ETE-41 issues plan one NgMo
 
 ## Options considered
 
-1. **NgModules for services:** `CoreModule.forRoot(options)` imports `DataModule`, `ThemeModule`, `SeoModule`, `AnalyticsModule` and `ConsentModule`; `SharedModule` exports the shared standalone directives and pipes.
+1. **NgModules for services:** `CoreModule.forRoot(options)` imports `ThemeModule`, `SeoModule`, `AnalyticsModule` and `ConsentModule`; `SharedModule` exports the shared standalone directives and pipes.
    - Pros: matches the PRD and every issue; one familiar entry point; `forRoot()` plus a double-import guard makes "configure once" explicit; each concern is one discoverable file.
    - Cons: an older idiom; `app.config.ts` needs `importProvidersFrom()`; module boilerplate.
 2. **Provider functions:** `provideCore(site)` composing `provideData()`, `provideTheme()` …, as Angular recommends for standalone apps.
@@ -27,7 +27,7 @@ Use **NgModules for services** (option 1), chosen by the owner on 10 Nov 2026, w
 - **One module per concern** under `src/app/core/<concern>/`, each with an `index.ts` public API (`@core/<concern>`).
 - **`CoreModule.forRoot({ environment })`** is imported once, in `app.config.ts`, through `importProvidersFrom()`. It provides `SITE` (`site.json` with the environment's overrides applied by `resolveSite()`). Importing it a second time throws.
 - **The environment is chosen at build time**, never at run time: angular.json `define` sets `FM_SITE_ENV` to `'production'`, and the `preview` configuration (`pnpm build:preview`, used for Vercel preview deployments) sets `'preview'`.
-- **Services needed at start-up** (title strategy, site meta, theme) are registered by their module. **Data repositories are `providedIn: 'root'`** and not registered eagerly, so each JSON file ships only in the lazy chunks that read it (ETE-41).
+- **Services needed at start-up** (title strategy, site meta, theme) are registered by their module. **Data needs no service:** pages and resolvers import the data entry point they read (`@data/services`), so each JSON file ships only in the lazy chunks that read it (ETE-41). The blog, which fetches and caches, is the one data service (`BlogRepository`, `providedIn: 'root'`).
 - **`SharedModule`** exports standalone directives and pipes for molecules and above. Framework-free helpers and the generated data models are plain `@shared` exports.
 
 ## Consequences
