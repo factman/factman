@@ -12,6 +12,7 @@ import {
   signal,
 } from '@angular/core';
 
+import { Track } from '@shared';
 import { Button } from '@ui/atoms/button/button';
 import { iconEye, iconPhone } from '@ui/atoms/icon/icons';
 
@@ -28,7 +29,7 @@ import { formatPhone, maskPhone } from './phone';
   selector: 'fm-phone-reveal',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [Button, ContactMethod],
+  imports: [Button, ContactMethod, Track],
   host: { style: 'display: contents' },
   templateUrl: './phone-reveal.html',
 })

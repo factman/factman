@@ -2,7 +2,12 @@ import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
-import { JSON_LD_POLICY, STRUCTURED_DATA_ID, StructuredData } from './structured-data';
+import {
+  breadcrumbList,
+  JSON_LD_POLICY,
+  STRUCTURED_DATA_ID,
+  StructuredData,
+} from './structured-data';
 
 describe('StructuredData', () => {
   const setup = () => {
@@ -78,6 +83,30 @@ describe('StructuredData', () => {
       const { data, doc } = setup();
       data.set({ '@type': 'WebSite' });
       expect(JSON.parse(block(doc)!.textContent!)['@type']).toBe('WebSite');
+    });
+  });
+});
+
+describe('breadcrumbList (ETE-128)', () => {
+  it('lists the crumbs with absolute URLs, the last one being the page', () => {
+    const site = 'https://www.factman.dev';
+    expect(
+      breadcrumbList(
+        [
+          { label: 'Home', href: '/' },
+          { label: 'Services', href: '/services' },
+          { label: 'DevOps' },
+        ],
+        site,
+        `${site}/services/devops`,
+      ),
+    ).toEqual({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+        { '@type': 'ListItem', position: 2, name: 'Services', item: `${site}/services` },
+        { '@type': 'ListItem', position: 3, name: 'DevOps', item: `${site}/services/devops` },
+      ],
     });
   });
 });

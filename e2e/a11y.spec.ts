@@ -39,9 +39,10 @@ async function open(page: Page, path: string, theme: (typeof THEMES)[number]) {
 }
 
 /** The violations, as one readable line each (rule, impact, first targets). */
-async function violations(page: Page, include?: string) {
+async function violations(page: Page, include?: string, exclude?: string) {
   let builder = new AxeBuilder({ page }).withTags(TAGS);
   if (include) builder = builder.include(include);
+  if (exclude) builder = builder.exclude(exclude);
   const { violations } = await builder.analyze();
   return violations.map(
     (v) =>
@@ -80,7 +81,12 @@ for (const theme of THEMES) {
       await open(page, '/services', theme);
       await page.locator('main').getByRole('button', { name: 'Schedule a call' }).first().click();
       await expect(page.getByRole('dialog').last()).toBeVisible();
-      expect(await violations(page, 'dialog[open], [role="dialog"]')).toEqual([]);
+      // The frame's content is Google Calendar's page, not ours (its loading spinner has no
+      // accessible name while it loads), so axe checks the dialog around it; the frame's own
+      // title is checked by the scheduler modal's spec.
+      expect(
+        await violations(page, 'dialog[open], [role="dialog"]', '.scheduler-modal-frame'),
+      ).toEqual([]);
     });
 
     test('the phone menu passes axe', async ({ page, isMobile }) => {
