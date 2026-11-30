@@ -36,9 +36,6 @@ module.exports = {
       numberOfRuns: 3,
       settings: {
         chromeFlags: '--no-sandbox --headless=new',
-        // The site is noindex until launch (site.json robots, ETE-235), so "Page is blocked from
-        // indexing" would hold SEO under 0.95 on purpose. ETE-235 removes this skip at launch.
-        skipAudits: ['is-crawlable'],
       },
     },
     assert: {
