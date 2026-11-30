@@ -91,7 +91,7 @@
     "@fontsource/carlito": "5.3.0",
     "@fontsource/jost": "5.3.0",
     "@lhci/cli": "0.16.1",
-    "@playwright/test": "1.65.0",
+    "@playwright/test": "1.65.1",
     "@storybook/addon-a11y": "^10.6.6",
     "@storybook/addon-docs": "^10.6.6",
     "@storybook/addon-vitest": "^10.6.6",
@@ -113,13 +113,13 @@
     "istanbul-lib-coverage": "3.2.2",
     "istanbul-lib-report": "3.0.1",
     "istanbul-reports": "3.1.7",
-    "jsdom": "^30.0.0",
+    "jsdom": "^31.0.1",
     "json-schema-to-typescript": "^16.0.0",
     "lint-staged": "^17.6.0",
     "nx": "24.1.0",
     "pdf-lib": "1.17.1",
     "pdf-to-img": "7.0.2",
-    "playwright": "1.65.0",
+    "playwright": "1.65.1",
     "prettier": "^3.8.1",
     "serve": "14.2.7",
     "sharp": "0.35.5",
@@ -131,7 +131,7 @@
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.72.1",
     "vite": "^8.3.5",
-    "vitest": "^5.0.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": "^24.15.0",
