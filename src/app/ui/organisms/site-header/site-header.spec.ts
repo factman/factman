@@ -181,4 +181,22 @@ describe('SiteHeader analytics (cta_click)', () => {
       location: 'header',
     });
   });
+
+  it('sends nav_click from the navbar and from the menu', async () => {
+    const track = vi.fn();
+    await render(`<fm-site-header [nav]="nav" current="projects" theme="light" />`, {
+      imports: [SiteHeader],
+      providers: [provideRouter(ANY_ROUTE), { provide: ANALYTICS_TRACKER, useValue: { track } }],
+      componentProperties: { nav },
+    });
+    document.head.append(phone);
+    await userEvent.click(primary().getByRole('link', { name: 'Services' }));
+    expect(track).toHaveBeenCalledWith('nav_click', { item_id: 'services', location: 'header' });
+    await userEvent.click(menuButton());
+    await userEvent.click(within(menuNav()!).getByRole('link', { name: 'Contact' }));
+    expect(track).toHaveBeenCalledWith('nav_click', {
+      item_id: 'contact',
+      location: 'mobile_menu',
+    });
+  });
 });

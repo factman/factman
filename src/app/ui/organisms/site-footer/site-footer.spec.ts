@@ -2,7 +2,7 @@ import { provideRouter } from '@angular/router';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { CLOCK } from '@shared';
+import { ANALYTICS_TRACKER, CLOCK } from '@shared';
 
 import { SiteFooter } from './site-footer';
 
@@ -23,7 +23,7 @@ const props = {
   year: undefined as number | undefined,
 };
 
-async function renderFooter(overrides: Partial<typeof props> = {}) {
+async function renderFooter(overrides: Partial<typeof props> = {}, track = vi.fn()) {
   const openResume = vi.fn();
   const cookies = vi.fn();
   await render(
@@ -33,7 +33,12 @@ async function renderFooter(overrides: Partial<typeof props> = {}) {
        (openResume)="openResume($event)" (cookies)="cookies()" />`,
     {
       imports: [SiteFooter],
-      providers: [provideRouter([]), { provide: CLOCK, useValue: () => new Date('2026-11-10') }],
+      providers: [
+        // Any URL renders nothing, so following an Explore link navigates without an error.
+        provideRouter([{ path: '**', children: [] }]),
+        { provide: CLOCK, useValue: () => new Date('2026-11-10') },
+        { provide: ANALYTICS_TRACKER, useValue: { track } },
+      ],
       componentProperties: { ...props, ...overrides, openResume, cookies },
     },
   );
@@ -41,6 +46,18 @@ async function renderFooter(overrides: Partial<typeof props> = {}) {
 }
 
 describe('SiteFooter', () => {
+  it('reports Explore links as nav clicks and the email as a contact click', async () => {
+    const track = vi.fn();
+    await renderFooter({}, track);
+    const explore = within(screen.getByRole('navigation', { name: 'Explore' }));
+    await userEvent.click(explore.getByRole('link', { name: 'Services' }));
+    expect(track).toHaveBeenCalledWith('nav_click', { item_id: 'services', location: 'footer' });
+    const email = screen.getByRole('link', { name: 'hello@example.com' });
+    email.addEventListener('click', (e) => e.preventDefault());
+    await userEvent.click(email);
+    expect(track).toHaveBeenCalledWith('contact_click', { channel: 'email' });
+  });
+
   it('shows the tagline, Explore links, contact and socials', async () => {
     await renderFooter();
     const footer = screen.getByRole('contentinfo');

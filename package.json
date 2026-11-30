@@ -34,6 +34,7 @@
     "csp:hashes": "nx run factman:csp:hashes",
     "data:validate": "nx run factman:data:validate",
     "data:types": "nx run factman:data:types",
+    "analytics:gtm": "nx run factman:analytics:gtm",
     "data:docs": "nx run factman:data:docs",
     "data:hero-code": "nx run factman:data:hero-code",
     "sync:github": "nx run factman:sync:github",

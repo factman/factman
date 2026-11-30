@@ -5,10 +5,16 @@
     [value]="display()"
     [href]="'tel:' + number()"
     [copy]="true"
+    channel="phone"
   />
 } @else {
   <fm-contact-method [icon]="phone" label="Phone" [value]="masked()">
-    <fm-button variant="tertiary" size="sm" [leadingIcon]="eye" (pressed)="reveal()"
+    <fm-button
+      variant="tertiary"
+      size="sm"
+      [leadingIcon]="eye"
+      [fmTrack]="{ name: 'phone_reveal', params: {} }"
+      (pressed)="reveal()"
       >Show number</fm-button
     >
   </fm-contact-method>

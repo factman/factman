@@ -22,6 +22,16 @@
     "sync:github": {
       "command": "tsx scripts/github/sync-github.ts"
     },
+    "analytics:gtm": {
+      "command": "tsx scripts/analytics/gtm-container.ts",
+      "inputs": [
+        "{projectRoot}/src/app/shared/analytics/analytics-events.ts",
+        "{projectRoot}/src/data/site.json",
+        "{projectRoot}/scripts/analytics/**/*.ts"
+      ],
+      "outputs": ["{projectRoot}/docs/analytics/gtm-container.json"],
+      "cache": true
+    },
     "data:hero-code": {
       "command": "tsx scripts/data/generate-hero-code.ts"
     },
@@ -125,7 +135,8 @@
         "source",
         "{projectRoot}/docs/component-inventory.md",
         "{projectRoot}/docs/data-reference.md",
-        "{projectRoot}/docs/interaction-and-motion.md"
+        "{projectRoot}/docs/interaction-and-motion.md",
+        "{projectRoot}/docs/analytics/gtm-container.json"
       ]
     },
     "test:lint-rules": {
