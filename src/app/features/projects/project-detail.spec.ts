@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/angular';
 
 import type { Project } from '@shared';
 
-import { engageMailto, ProjectDetailPage } from './project-detail';
+import { engageMailto, ProjectDetailPage, projectStructuredData } from './project-detail';
 import userEvent from '@testing-library/user-event';
 import { ANALYTICS_TRACKER } from '@shared';
 
@@ -42,6 +42,54 @@ describe('ProjectDetailPage (/projects/:slug)', () => {
     );
     expect(external).toEqual([]);
     expect(screen.getByRole('button', { name: 'Request access' })).toBeTruthy();
+  });
+});
+
+describe('projectStructuredData (ETE-128)', () => {
+  const base = {
+    title: 'GraphUI',
+    summary: 'A graph editor.',
+    slug: 'graphui',
+    startedAt: '2021-03',
+    links: { source: 'https://github.com/factman/graphui', live: 'https://graphui.dev' },
+  };
+
+  it('describes public code as SoftwareSourceCode with its repository and site', () => {
+    const data = projectStructuredData(
+      { ...base, visibility: 'public', completedAt: '2022-01', cover: 'projects/graphui.webp' },
+      ['Angular', 'D3'],
+      'Odunayo Mohammed',
+      'https://www.factman.dev',
+    );
+    expect(data).toEqual({
+      '@type': 'SoftwareSourceCode',
+      name: 'GraphUI',
+      description: 'A graph editor.',
+      url: 'https://www.factman.dev/projects/graphui',
+      author: {
+        '@type': 'Person',
+        '@id': 'https://www.factman.dev/#person',
+        name: 'Odunayo Mohammed',
+      },
+      dateCreated: '2021-03',
+      datePublished: '2022-01',
+      image: 'https://www.factman.dev/assets/projects/graphui.webp',
+      keywords: 'Angular, D3',
+      codeRepository: 'https://github.com/factman/graphui',
+      sameAs: 'https://graphui.dev',
+    });
+  });
+
+  it('names no outbound link for a private project', () => {
+    const data = projectStructuredData(
+      { ...base, visibility: 'private' },
+      [],
+      'Odunayo Mohammed',
+      'https://www.factman.dev',
+    );
+    expect(data['@type']).toBe('CreativeWork');
+    expect(data).not.toHaveProperty('codeRepository');
+    expect(data).not.toHaveProperty('sameAs');
   });
 });
 
