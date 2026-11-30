@@ -79,30 +79,6 @@ export type AnalyticsEvent = {
   [K in AnalyticsEventName]: { readonly name: K; readonly params: AnalyticsEvents[K] };
 }[AnalyticsEventName];
 
-/** Every event name, for checks and tests. */
-export const ANALYTICS_EVENT_NAMES = [
-  'cta_click',
-  'section_view',
-  'project_open',
-  'project_link_click',
-  'project_access_request',
-  'service_view',
-  'service_enquiry',
-  'blog_click',
-  'contact_click',
-  'contact_copy',
-  'contact_form_start',
-  'contact_form_submit',
-  'resume_download',
-  'resume_preview_open',
-  'resume_variant_switch',
-  'resume_open_pdf',
-  'filter_used',
-  'theme_toggle',
-  'terminal_command',
-  'consent_update',
-] as const satisfies readonly AnalyticsEventName[];
-
 /** Key events (GA4 conversions) per the PRD. */
 export const KEY_EVENTS: readonly AnalyticsEventName[] = [
   'service_enquiry',

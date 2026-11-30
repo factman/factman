@@ -11,9 +11,9 @@ suite checks that the pieces work together for each P0 user story.
 | IT-02 | Experience in FR-13 order from real data                 | US-05                | Covered                               |
 | IT-03 | ProjectsPage filters sync to the URL; Back restores them | US-10                | Covered                               |
 | IT-04 | ProjectDetailPage: public and private projects           | US-11, US-12         | Covered                               |
-| IT-05 | ServiceDetailPage booking links carry the service        | US-08, US-09         | Covered (`service_enquiry`: IT-07)    |
-| IT-06 | Contact composes the `mailto:` URL; channels listed      | US-15, US-16         | Covered (`contact_form_submit`: todo) |
-| IT-07 | Accept injects GTM and `page_view`; Reject injects none  | US-17, US-18, US-19  | Todo: Analytics and consent milestone |
+| IT-05 | ServiceDetailPage booking links carry the service        | US-08, US-09         | Covered (`service_enquiry`: e2e E2E-04) |
+| IT-06 | Contact composes the `mailto:` URL; channels listed      | US-15, US-16         | Covered                               |
+| IT-07 | Accept switches GA4 on and sends `page_view`; Reject sends nothing | US-17, US-18, US-19 | Covered                     |
 | IT-08 | Theme choice survives route changes                      | US-20                | Covered                               |
 | IT-09 | Every slug resolves; an unknown slug shows NotFound      | US-24                | Covered                               |
 | IT-10 | Title, description, canonical and JSON-LD per navigation | (SEO, FR-05)         | Covered                               |
@@ -27,5 +27,4 @@ The other P0 stories are checked by their own suites:
 - **US-23** (invalid data fails the build): `scripts/data/validate.test.ts` in `pnpm test:scripts`.
 - **US-25 to US-30** (résumés): the RS suite (ETE-110).
 
-The `it.todo` cases are written with the analytics and consent work, in the "Analytics and
-consent" milestone. Run the suite with `pnpm nx test factman`.
+Run the suite with `pnpm nx test factman`.

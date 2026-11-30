@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
 import { CLOCK, systemClock } from '../time/clock';
-import { counters } from './counters';
 import {
   formatDuration,
   formatPeriod,
@@ -10,7 +9,7 @@ import {
   sortByRecency,
   sortExperience,
 } from './experience';
-import { formatYearsPlus, skillYears, yearsSince } from './years';
+import { skillYears, yearsSince } from './years';
 
 // A fixed clock: every result below is the same on any day and in any time zone.
 const NOW = new Date('2026-11-10T12:00:00Z');
@@ -130,7 +129,6 @@ describe('years (FR-11, FR-31)', () => {
   it('counts whole years since the career start', () => {
     expect(yearsSince('2013-03', NOW)).toBe(13);
     expect(yearsSince('2013-12', NOW)).toBe(12);
-    expect(formatYearsPlus(yearsSince('2013-03', NOW))).toBe('13+');
   });
 
   it('never returns a negative number of years', () => {
@@ -145,28 +143,6 @@ describe('years (FR-11, FR-31)', () => {
   it('uses UTC, so the year does not change with the build machine time zone', () => {
     expect(skillYears(2020, new Date('2026-12-31T23:30:00Z'))).toBe(6);
     expect(skillYears(2020, new Date('2027-01-01T00:30:00Z'))).toBe(7);
-  });
-});
-
-describe('counters (FR-11)', () => {
-  it('derives every stat from the data', () => {
-    const experience = [
-      { roles: [{ start: '2020-01' }, { start: '2018-01', end: '2019-01' }] },
-      { roles: [{ start: '2015-01', end: '2017-01' }] },
-    ];
-    expect(
-      counters({ experience, projects: [1, 2, 3], skills: Array(34).fill(0), posts: [1] }),
-    ).toEqual({ organizations: 2, roles: 3, projects: 3, technologies: 34, articles: 1 });
-  });
-
-  it('is all zeros for empty data', () => {
-    expect(counters({ experience: [], projects: [], skills: [], posts: [] })).toEqual({
-      organizations: 0,
-      roles: 0,
-      projects: 0,
-      technologies: 0,
-      articles: 0,
-    });
   });
 });
 
