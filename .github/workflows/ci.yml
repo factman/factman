@@ -53,7 +53,7 @@ jobs:
           name: licences
           path: ${{ runner.temp }}/licences.md
       - name: Format, lint, typecheck and header check (vercel.json)
-        run: pnpm nx run-many -t format:check lint typecheck test:headers test:reports
+        run: pnpm nx run-many -t format:check lint typecheck test:headers test:reports test:links
       # Nx Cloud Self-Healing CI: when an Nx task above fails, Nx Cloud analyses it and proposes a fix on the PR.
       - name: Nx Cloud Self-Healing CI
         if: always()

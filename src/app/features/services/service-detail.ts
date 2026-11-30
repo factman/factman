@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { ServicesRepository } from '@core/data';
-import { StructuredData } from '@core/seo';
+import { breadcrumbList, StructuredData } from '@core/seo';
 import { site } from '@data/site';
 import { profile } from '@data/profile';
 import {
@@ -100,7 +100,14 @@ export class ServiceDetailPage {
   constructor() {
     inject(IconRegistry).register(SERVICE_ICONS);
     const data = inject(StructuredData);
-    effect(() => data.set(serviceStructuredData(this.service(), profile.name, site.url)));
+    effect(() =>
+      data.set({
+        '@graph': [
+          serviceStructuredData(this.service(), profile.name, site.url),
+          breadcrumbList(this.crumbs(), site.url, `${site.url}/services/${this.service().slug}`),
+        ],
+      }),
+    );
     // service_view for each service shown (the route reuses the page between services).
     effect(() => this.tracker.track('service_view', { service_id: this.service().slug }));
   }

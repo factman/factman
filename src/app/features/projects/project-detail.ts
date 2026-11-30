@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { ProjectsRepository } from '@core/data';
+import { breadcrumbList, StructuredData } from '@core/seo';
 import { contact } from '@data/contact';
+import { profile } from '@data/profile';
+import { site } from '@data/site';
 import { skills } from '@data/skills';
 import { ANALYTICS_TRACKER, type Project } from '@shared';
 import { iconActivity, iconCalendar, iconFolder, iconGlobe, iconLock } from '@ui/atoms/icon/icons';
@@ -35,6 +38,37 @@ export function engageMailto(project: Pick<Project, 'title' | 'engage'>, email: 
 }
 
 /**
+ * The project's schema.org data (ETE-128): public code is SoftwareSourceCode with its repository,
+ * anything else a CreativeWork, made by the Person on the home page. A private project names no
+ * outbound link.
+ */
+export function projectStructuredData(
+  project: Pick<
+    Project,
+    'title' | 'summary' | 'slug' | 'visibility' | 'links' | 'startedAt' | 'completedAt' | 'cover'
+  >,
+  keywords: readonly string[],
+  author: string,
+  url: string,
+) {
+  const open = project.visibility === 'public';
+  const source = open ? project.links.source : undefined;
+  return {
+    '@type': source ? 'SoftwareSourceCode' : 'CreativeWork',
+    name: project.title,
+    description: project.summary,
+    url: `${url}/projects/${project.slug}`,
+    author: { '@type': 'Person', '@id': `${url}/#person`, name: author },
+    dateCreated: project.startedAt,
+    ...(project.completedAt ? { datePublished: project.completedAt } : {}),
+    ...(project.cover ? { image: `${url}/assets/${project.cover}` } : {}),
+    keywords: keywords.join(', '),
+    ...(source ? { codeRepository: source } : {}),
+    ...(open && project.links.live ? { sameAs: project.links.live } : {}),
+  };
+}
+
+/**
  * One project (/projects/:slug, FR-22, FR-23), resolved by `projectResolver`: PageHero (category,
  * status, visibility, title, summary, role and start year) and the ProjectCaseStudy beside the
  * EngageCard. A private project shows no outbound links; asking about it opens a prefilled email.
@@ -55,6 +89,16 @@ export class ProjectDetailPage {
   private readonly tracker = inject(ANALYTICS_TRACKER);
 
   constructor() {
+    const data = inject(StructuredData);
+    effect(() => {
+      const p = this.project();
+      data.set({
+        '@graph': [
+          projectStructuredData(p, this.stack(), profile.name, site.url),
+          breadcrumbList(this.crumbs(), site.url, `${site.url}/projects/${p.slug}`),
+        ],
+      });
+    });
     // project_open for each project shown (the route reuses the page between projects).
     effect(() => {
       const p = this.project();

@@ -142,6 +142,11 @@
       "cache": true,
       "inputs": ["{projectRoot}/tools/vercel/**/*", "{projectRoot}/vercel.json", "sharedGlobals"]
     },
+    "test:links": {
+      "command": "node --test --test-reporter=spec tools/links/check-links.test.mjs",
+      "cache": true,
+      "inputs": ["{projectRoot}/tools/links/**/*", "sharedGlobals"]
+    },
     "test:reports": {
       "command": "node --test --test-reporter=spec \"tools/reports/*.test.mjs\"",
       "cache": true,
