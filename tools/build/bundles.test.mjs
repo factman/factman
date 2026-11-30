@@ -98,7 +98,7 @@ test('the home page prerenders its deferred sections in full (ETE-114)', () => {
 
 test('the terminal host and its commands are a lazy chunk, not in the initial bundle (FR-36)', () => {
   // The commands' text (terminal-commands.ts): the host, its commands and the data they read load
-  // with the terminal. The Terminal organism itself is in the shared UI kit chunk with the others.
+  // with the terminal.
   const marker = 'Preview and download them in the';
   for (const f of initial) assert.ok(!read(f).includes(marker), `the terminal is in ${f}`);
   assert.ok(
@@ -109,16 +109,17 @@ test('the terminal host and its commands are a lazy chunk, not in the initial bu
 
 // Performance budgets (PF, ETE-126): the JavaScript each prerendered page downloads at once (its
 // entry script and modulepreloads), gzipped. Angular's own "initial" budget (angular.json) covers
-// the app's initial files; this covers what each route adds. Every page shares one UI-kit chunk
-// (the @ui barrels can't be split by route), which sets the floor; a page that grows past its
-// ceiling fails the build. Lower the ceilings when the chunking work lands.
+// the app's initial files; this covers what each route adds. Pages import each UI component from
+// its own file, so a page loads only the components it renders. Each ceiling is about 5 KB over the
+// page's size when it was last measured (ETE-272: 131 to 152 KB); a page that grows past it fails
+// the build.
 const JS_BUDGET_KB = {
-  'index.html': 155,
-  'services/index.html': 160,
-  'projects/index.html': 165,
-  'blog/index.html': 160,
-  'privacy/index.html': 150,
-  '404.html': 145,
+  'index.html': 145,
+  'services/index.html': 150,
+  'projects/index.html': 157,
+  'blog/index.html': 150,
+  'privacy/index.html': 142,
+  '404.html': 136,
 };
 const gzipKb = (files) =>
   [...files].reduce(

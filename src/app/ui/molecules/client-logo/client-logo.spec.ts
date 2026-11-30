@@ -4,7 +4,7 @@ import { ClientLogo, LOGO_HEIGHT } from './client-logo';
 
 const client = {
   name: 'Simple Finance',
-  logo: 'clients/simple-finance.png',
+  logo: 'clients/simple-finance.webp',
   plate: 'light' as const,
   ratio: 3.596,
   website: 'https://simplefinance.ng',
@@ -17,7 +17,7 @@ describe('ClientLogo', () => {
     expect(link.getAttribute('href')).toBe('https://simplefinance.ng');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
     const img = screen.getByRole('img', { name: 'Simple Finance' });
-    expect(img.getAttribute('src')).toBe('/assets/clients/simple-finance.png');
+    expect(img.getAttribute('src')).toBe('/assets/clients/simple-finance.webp');
     expect(img.getAttribute('height')).toBe(String(LOGO_HEIGHT));
     expect(img.getAttribute('width')).toBe('115');
   });

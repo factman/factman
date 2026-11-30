@@ -26,7 +26,8 @@ export class BlogPage {
   /** The canvas's Blog hero portrait. */
   protected readonly media = profile.blogPhoto && {
     ...portraitSources(profile.blogPhoto),
-    sizes: '(min-width: 1024px) 420px, (min-width: 768px) 360px, 300px',
+    sizes:
+      '(min-width: 1280px) 420px, (min-width: 1024px) 350px, (min-width: 768px) 360px, min(calc(80vw - 26px), 300px)',
   };
   protected readonly actions: HeroAction[] = [
     {

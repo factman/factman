@@ -9,7 +9,7 @@ const ENTRIES: TimelineEntry[] = [
     id: 'simple-finance',
     organization: 'Simple Finance',
     website: 'https://simplefinance.ng',
-    logo: '/assets/clients/simple-finance.png',
+    logo: '/assets/clients/simple-finance.webp',
     total: '4 yrs 3 mos · 2 roles',
     roles: [
       {

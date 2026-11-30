@@ -10,7 +10,7 @@ const meta: Meta<ClientLogo> = {
   args: {
     client: {
       name: 'Simple Finance',
-      logo: 'clients/simple-finance.png',
+      logo: 'clients/simple-finance.webp',
       plate: 'light',
       ratio: 3.596,
       website: 'https://simplefinance.ng',
