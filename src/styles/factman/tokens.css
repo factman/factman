@@ -1,4 +1,4 @@
-/* Factman — generated from tokens.json by scripts/design-system/build-tokens.ts. Do not edit. */
+/* Factman design tokens, from the Factman Design System (Light on :root, Dark on [data-theme="dark"]). Edit in place; see docs/design-tokens.md. */
 :root {
   --neutral-0: #ffffff;
   --neutral-25: #fafcfe;

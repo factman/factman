@@ -1,4 +1,4 @@
-/* Factman "divider" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "divider" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Divider ---------- */
 .fm-divider--h { height: 0; border-top: var(--border-width-sm) solid var(--border-subtle); width: 100%; }
 .fm-divider--v { width: 0; align-self: stretch; min-height: 20px; border-left: var(--border-width-sm) solid var(--border-subtle); }

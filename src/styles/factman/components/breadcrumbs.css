@@ -1,4 +1,4 @@
-/* Factman "breadcrumbs" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "breadcrumbs" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Breadcrumbs ---------- */
 .fm-crumbs { font-family: var(--font-sans); }
 .fm-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }

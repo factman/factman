@@ -1,4 +1,4 @@
-/* Factman "toast" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "toast" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Toast ---------- */
 .fm-toast { width: 340px; max-width: 100%; border-radius: var(--radius-md); overflow: hidden; font-family: var(--font-sans); }
 .fm-toast--dark { background: var(--bg-inverse); color: var(--text-inverse); box-shadow: var(--shadow-tooltip-dark); }

@@ -1,4 +1,4 @@
-/* Factman "checkbox" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "checkbox" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Checkbox ---------- */
 .fm-check { position: relative; display: inline-flex; align-items: flex-start; gap: var(--gap-xs); font-family: var(--font-sans); color: var(--text-primary); cursor: pointer; }
 .fm-check__input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }

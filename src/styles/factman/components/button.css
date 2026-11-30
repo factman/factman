@@ -1,4 +1,4 @@
-/* Factman "button" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "button" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Button ---------- */
 .fm-btn {
   --fm-h: 40px;

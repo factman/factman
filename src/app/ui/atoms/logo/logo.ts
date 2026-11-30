@@ -10,13 +10,13 @@ export type LogoType = 'mark' | 'odunayo' | 'name';
 export type LogoTheme = 'light' | 'dark';
 
 const BRAND = '/assets/brand';
-/** The lockup artwork is 2512 × 768 (pnpm ds:brand). */
+/** The lockup artwork is 2512 × 768 (src/assets/brand). */
 const LOCKUP_RATIO = 2512 / 768;
 
 /**
  * The AY mark, the ODUNAYO lockup (mark plus wordmark), or the name lockup (the mark beside
  * ODUNAYO over MOHAMMED, the canvas's site header and footer), from the design system's original
- * artwork (`pnpm ds:brand`). Never redraw or recolour the mark: pick `theme="light"` on light
+ * artwork (src/assets/brand). Never redraw or recolour the mark: pick `theme="light"` on light
  * grounds and `theme="dark"` on dark grounds.
  * @level atom
  */

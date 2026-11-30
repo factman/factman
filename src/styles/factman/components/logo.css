@@ -1,4 +1,4 @@
-/* Factman "logo" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "logo" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Logo ---------- */
 .fm-logo { display: inline-flex; align-items: center; gap: calc(var(--fm-logo-size, 48px) * 0.19); }
 .fm-logo__mark { display: block; flex: none; object-fit: contain; }
