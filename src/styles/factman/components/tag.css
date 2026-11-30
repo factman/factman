@@ -1,4 +1,4 @@
-/* Factman "tag" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "tag" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Tag ---------- */
 .fm-tag { display: inline-flex; align-items: center; gap: var(--gap-2xs); height: 24px; padding: 0 var(--padding-xs); box-sizing: border-box; border-radius: var(--radius-full); background: var(--tone-bg); color: var(--tone-fg); font: 500 0.75rem/1rem var(--font-sans); white-space: nowrap; }
 .fm-tag--sm { height: 20px; border-radius: var(--radius-full); font-size: 0.625rem; line-height: 0.875rem; }

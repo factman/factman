@@ -264,26 +264,11 @@
     "e2e:install": {
       "command": "playwright install --with-deps"
     },
-    "ds:tokens": {
-      "command": "tsx scripts/design-system/build-tokens.ts"
-    },
-    "ds:split": {
-      "command": "tsx scripts/design-system/split-components.ts"
-    },
-    "ds:fonts": {
-      "command": "tsx scripts/design-system/build-fonts.ts"
-    },
-    "ds:brand": {
-      "command": "tsx scripts/design-system/build-brand.ts"
-    },
     "ds:portraits": {
       "command": "tsx scripts/design-system/build-portraits.ts"
     },
     "ds:og": {
       "command": "tsx scripts/design-system/build-og.ts"
-    },
-    "ds:icons": {
-      "command": "tsx scripts/design-system/build-icons.ts"
     },
     "build:resumes": {
       "command": "tsx scripts/resume/build-resumes.ts"

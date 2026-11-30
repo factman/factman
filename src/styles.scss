@@ -1,7 +1,9 @@
 /*
  * Global styles. The Factman Design System loads before this file (angular.json):
- *   1. src/styles/factman/tokens.css      design tokens (Light on :root, Dark on [data-theme="dark"])
- *   2. src/styles/factman/components.css  fm-* component classes (the design system's bundle.css)
+ *   1. src/styles/factman/tokens.css   design tokens (Light on :root, Dark on [data-theme="dark"])
+ *   2. src/styles/generated/fonts.css  self-hosted fonts and the --font-* tokens
+ *   3. src/styles/factman/global.css   what every page needs (backdrop, icons, reveal)
+ * Each component adds its own fm-* section from src/styles/factman/components/.
  * Use tokens only: stylelint rejects raw colours, sizes and spacing (see docs/design-tokens.md).
  */
 @use 'reduced-motion';

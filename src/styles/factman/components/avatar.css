@@ -1,4 +1,4 @@
-/* Factman "avatar" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "avatar" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Avatar ---------- */
 .fm-avatar { position: relative; display: inline-flex; flex: none; font-family: var(--font-sans); }
 .fm-avatar__body { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; box-sizing: border-box; overflow: hidden; border-radius: var(--radius-full); border: var(--border-width-sm) solid var(--glass-stroke-subtle); background: linear-gradient(135deg, var(--ice-300), var(--ice-200)); color: var(--blue-900); font-weight: 600; }

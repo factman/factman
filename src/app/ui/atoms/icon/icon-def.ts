@@ -1,4 +1,4 @@
-/** One icon of the design system's set (generated into `icons.ts` by `pnpm ds:icons`). */
+/** One icon of the design system's set (the constants in `icons.ts`). */
 export interface IconDef {
   /** Kebab-case name, as the design system and the data files use it (`arrow-right`). */
   readonly name: string;
