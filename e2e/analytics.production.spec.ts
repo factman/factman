@@ -53,6 +53,9 @@ const layer = (page: Page) =>
       e && typeof e === 'object' && 'length' in e ? Array.from(e as ArrayLike<unknown>) : e,
     ),
   );
+/** GA4's opt-out flag (`ga-disable-<id>`): true until the visitor allows analytics. */
+const gaDisabled = (page: Page) =>
+  page.evaluate((id) => (window as never)[`ga-disable-${id}`], site.analytics.ga4Id);
 const pageViews = async (page: Page) =>
   (await layer(page)).filter(
     (e): e is { event: string; page_path: string } =>
@@ -60,33 +63,50 @@ const pageViews = async (page: Page) =>
   );
 
 test.describe('analytics after consent (ETE-120)', () => {
-  test('nothing from Google before a decision or after Accept necessary', async ({ page }) => {
+  test('GTM loads with the page; before a decision or after Accept necessary GA4 stays off', async ({
+    page,
+    context,
+  }) => {
     const errors = await withCsp(page);
     const google = await stubGoogle(page);
     await page.goto('/');
     await expect(banner(page).getByRole('button', { name: 'Accept necessary' })).toBeVisible();
-    expect(google).toEqual([]);
+    // GTM's snippet is in the HTML (ETE-120): its script, and nothing else from Google.
+    await expect.poll(() => google).toEqual([GTM]);
+    expect((await layer(page))[0]).toEqual([
+      'consent',
+      'default',
+      expect.objectContaining({ analytics_storage: 'denied', ad_storage: 'denied' }),
+    ]);
+    expect(await gaDisabled(page)).toBe(true);
+
     await banner(page).getByRole('button', { name: 'Accept necessary' }).click();
     await page.goto('/services');
     await expect(page.locator('main h1')).toBeVisible();
-    expect(google).toEqual([]);
-    expect(await layer(page)).toEqual([]);
+    await expect.poll(() => google).toEqual([GTM, GTM]);
+    expect(await gaDisabled(page)).toBe(true);
+    expect(await pageViews(page)).toEqual([]);
+    expect((await context.cookies()).filter((c) => c.name.startsWith('_ga'))).toEqual([]);
     expect(errors).toEqual([]);
   });
 
-  test('Accept all loads GTM under Trusted Types and sends each page by path', async ({ page }) => {
+  test('Accept all switches GA4 on under Trusted Types and sends each page by path', async ({
+    page,
+  }) => {
     const errors = await withCsp(page);
     const google = await stubGoogle(page);
     await page.goto('/privacy?ref=newsletter#top');
+    await expect.poll(() => google).toEqual([GTM]);
     await banner(page).getByRole('button', { name: 'Accept all' }).click();
 
-    await expect.poll(() => google).toEqual([GTM]);
-    const entries = await layer(page);
-    expect(entries[0]).toEqual([
-      'consent',
-      'default',
-      expect.objectContaining({ analytics_storage: 'granted', ad_storage: 'denied' }),
-    ]);
+    await expect
+      .poll(async () => (await layer(page)).filter(Array.isArray).at(-1))
+      .toEqual([
+        'consent',
+        'update',
+        expect.objectContaining({ analytics_storage: 'granted', ad_storage: 'denied' }),
+      ]);
+    expect(await gaDisabled(page)).toBe(false);
     expect(await pageViews(page)).toEqual([
       expect.objectContaining({
         page_path: '/privacy',
@@ -105,9 +125,15 @@ test.describe('analytics after consent (ETE-120)', () => {
       .toEqual(['/privacy', '/']);
     expect(google).toEqual([GTM]);
 
-    // A returning visitor gets GTM on their first page.
+    // A returning visitor's page starts with analytics granted, from the stored decision.
     await page.goto('/services');
     await expect.poll(() => google).toEqual([GTM, GTM]);
+    expect((await layer(page))[0]).toEqual([
+      'consent',
+      'default',
+      expect.objectContaining({ analytics_storage: 'granted' }),
+    ]);
+    expect(await gaDisabled(page)).toBe(false);
     expect(errors).toEqual([]);
   });
 
@@ -193,7 +219,8 @@ test.describe('Vercel Web Analytics (ETE-271)', () => {
     await expect
       .poll(() => views(page))
       .toEqual([expect.stringMatching(/:\d+\/privacy\?utm_source=e2e$/)]);
-    expect(google).toEqual([]);
+    // Google's: only GTM's script, which keeps GA4 off and sets no cookie before consent.
+    expect(google).toEqual([GTM]);
     expect((await context.cookies()).map((c) => c.name)).toEqual([]);
     expect(errors).toEqual([]);
   });
@@ -211,12 +238,13 @@ test.describe('Vercel Web Analytics (ETE-271)', () => {
   });
 });
 
-// ETE-123: the "no Google before consent" gate, on the production build.
+// ETE-123: before consent, everything is first party except GTM's script, which the HTML loads as
+// Google's install guide places it (ETE-120) and which keeps GA4 off until consent.
 test.describe('first-party only before consent (ETE-123)', () => {
   /** Third-party hosts a first visit may load: Medium's blog cover images. */
   const ALLOWED = new Set(['cdn-images-1.medium.com', 'miro.medium.com']);
 
-  test('a first visit loads fonts, scripts and assets from this site only', async ({
+  test("a first visit loads fonts and assets from this site, and only GTM's script from Google", async ({
     page,
     baseURL,
   }) => {
@@ -238,8 +266,8 @@ test.describe('first-party only before consent (ETE-123)', () => {
     }
     expect(fonts.length).toBeGreaterThan(0);
     expect([...new Set(fonts)]).toEqual([origin]);
-    expect(foreign).toEqual([]);
-    expect(google).toEqual([]);
+    expect([...new Set(foreign)]).toEqual([GTM]);
+    expect([...new Set(google)]).toEqual([GTM]);
   });
 
   test('after Accept all, a CTA click and a section view reach the data layer', async ({

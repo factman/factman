@@ -118,8 +118,9 @@ export function statusOf(config: SiteConsent, record: ConsentRecord | null): Con
 }
 
 /**
- * Consent Mode v2 state for the choices. Basic mode: the tags load only after a grant, and the
- * defaults they start from are all denied (see `defaultChoices`).
+ * Consent Mode v2 state for the choices. GTM loads with the page (src/index.html), which sets the
+ * defaults from the stored decision (all denied without one, see `defaultChoices`) and keeps GA4
+ * off until analytics is granted; AnalyticsService sends this state as each decision's update.
  */
 export function consentModeState(choices: ConsentChoices): ConsentModeState {
   const analytics = choices.analytics ? 'granted' : 'denied';

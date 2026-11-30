@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-import { BUILD_VARIANT, DIST, TOOL_DIRS } from './inline-scripts.mjs';
+import { BUILD_VARIANT, DIST, PREVIEW_LIKE, TOOL_DIRS } from './inline-scripts.mjs';
 
 const site = JSON.parse(readFileSync('src/data/site.json', 'utf8'));
 
@@ -39,8 +39,8 @@ export function sitemap(urls) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</urlset>\n`;
 }
 
-export function robots(variant = BUILD_VARIANT) {
-  return variant === 'preview'
+export function robots(previewLike = PREVIEW_LIKE) {
+  return previewLike
     ? 'User-agent: *\nDisallow: /\n'
     : `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`;
 }
