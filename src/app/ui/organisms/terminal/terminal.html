@@ -8,8 +8,8 @@
         @for (line of lines(); track line.id) {
           @if (line.kind === 'input') {
             <p class="fm-term__line">
-              <span class="fm-term__user">{{ user() }}</span
-              ><span class="fm-term__sep">:</span><span class="fm-term__path">{{ path() }}</span
+              <span class="fm-term__user">{{ user() }}</span><span class="fm-term__sep">:</span
+              ><span class="fm-term__path">{{ path() }}</span
               ><span class="fm-term__sep">$ </span><span class="fm-term__cmd">{{ line.text }}</span>
             </p>
           } @else {
@@ -25,8 +25,10 @@
       </div>
       <form class="fm-term__form terminal-form" (submit)="submit($event)">
         <label class="fm-sr" for="fm-terminal-input">Command</label>
-        <span class="fm-term__user" aria-hidden="true">{{ user() }}</span
-        ><span class="fm-term__sep" aria-hidden="true">:</span
+        <span class="fm-term__user" aria-hidden="true">{{ user() }}</span><span
+          class="fm-term__sep"
+          aria-hidden="true"
+          >:</span
         ><span class="fm-term__path" aria-hidden="true">{{ path() }}</span
         ><span class="fm-term__sep" aria-hidden="true">$&nbsp;</span>
         <input
