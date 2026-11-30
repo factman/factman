@@ -448,6 +448,13 @@ clients.
 
 This repository also holds the source of my portfolio website (Angular, prerendered to static HTML, hosted on Vercel).
 
+Handover docs:
+
+- [Runbook](docs/runbook.md): environments, releasing to production, rollback, and failed jobs.
+- [Editing content](docs/data-authoring.md): projects, services, experience and résumés. The field reference is in [docs/data-reference.md](docs/data-reference.md).
+- [Scheduled jobs](docs/scheduled-jobs.md) and [analytics and GTM setup](docs/analytics/gtm-setup.md).
+- [Architecture decisions](docs/adr/README.md), and [known issues and backlog](docs/backlog.md).
+
 ### Requirements
 
 - **Node 24 (LTS)** via [nvm](https://github.com/nvm-sh/nvm). The version is pinned in `.nvmrc`:
