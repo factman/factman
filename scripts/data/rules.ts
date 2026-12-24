@@ -518,6 +518,7 @@ export const PROFILE_PHOTOS = [
   'ctaPhoto',
   'contactSentPhoto',
   'bookingPhoto',
+  'bookingChannelsPhoto',
 ] as const;
 
 /**
