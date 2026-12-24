@@ -32,6 +32,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          # The checker uses Node built-ins only, so pnpm is never installed here. setup-node v5+
+          # turns on pnpm caching from package.json's packageManager field and then fails to find it.
+          package-manager-cache: false
       - name: Check every page in the sitemap
         id: check
         continue-on-error: true
