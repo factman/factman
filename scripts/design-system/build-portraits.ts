@@ -28,6 +28,7 @@ export const PHOTO_KEYS = [
   'ctaPhoto',
   'contactSentPhoto',
   'bookingPhoto',
+  'bookingChannelsPhoto',
 ] as const;
 export const FORMATS = ['avif', 'webp'] as const;
 /** Fractions of the source width to export; 1 is the source width itself. */

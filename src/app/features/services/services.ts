@@ -71,8 +71,9 @@ export class ServicesPage {
   protected readonly steps = ENGAGEMENT_STEPS;
   protected readonly faq = SERVICES_FAQ;
   protected readonly channels = bookingChannels();
-  protected readonly bookingPhoto = profile.contactPhoto && {
-    ...portraitSources(profile.contactPhoto),
+  /** The canvas's BookingChannelsSection photo (arms crossed, deep blue background). */
+  protected readonly bookingPhoto = profile.bookingChannelsPhoto && {
+    ...portraitSources(profile.bookingChannelsPhoto),
     sizes: '(min-width: 1024px) 810px, (min-width: 768px) 1080px, calc(100vw - 32px)',
   };
 

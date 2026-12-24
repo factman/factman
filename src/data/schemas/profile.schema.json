@@ -113,6 +113,10 @@
       "$ref": "#/$defs/photo",
       "description": "BookingCard avatar (service detail)."
     },
+    "bookingChannelsPhoto": {
+      "$ref": "#/$defs/photo",
+      "description": "Services page booking channels panel (BookingChannelsSection), against a deep blue background."
+    },
     "careerStart": {
       "type": "string",
       "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
