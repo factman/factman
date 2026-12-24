@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { resolve } from 'node:path';
 
 import { decidedConsentState } from './e2e/fixtures/consent';
 
@@ -56,7 +57,9 @@ export default defineConfig({
   webServer: process.env['E2E_BASE_URL']
     ? undefined
     : {
-        command: `pnpm exec serve dist/factman/browser --listen ${PORT} --no-clipboard`,
+        // e2e/serve.json: serve's clean-URL redirect (iframe.html -> iframe) drops the query string,
+        // which Storybook 11's preview reads the story from. Vercel's 308 keeps it.
+        command: `pnpm exec serve dist/factman/browser --listen ${PORT} --no-clipboard --config ${resolve('e2e/serve.json')}`,
         url: baseURL,
         reuseExistingServer: !process.env['CI'],
       },
