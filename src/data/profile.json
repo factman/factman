@@ -83,6 +83,12 @@
     "width": 720,
     "height": 900
   },
+  "bookingChannelsPhoto": {
+    "src": "profile/odunayo-booking-channels.webp",
+    "alt": "Odunayo Mohammed, arms crossed, against a deep blue studio background",
+    "width": 900,
+    "height": 507
+  },
   "careerStart": "2013-01",
   "availability": {
     "status": "available",
