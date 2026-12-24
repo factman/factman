@@ -5,9 +5,13 @@ Two GitHub Actions workflows run on a schedule. Each has only the permissions it
 | Workflow                                                          | When              | What it does                                                                                                                                                                                                                       | Permissions                               |
 | ----------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | [Link check](../.github/workflows/link-check.yml)                 | Mondays 07:00 UTC | Checks every link and asset on every page of `www.factman.dev`'s sitemap (see below). A broken link opens an issue labelled `link-check` and assigned to the repository owner, or comments on the open one. A clean run closes it. | `contents: read`, `issues: write`         |
-| [Sync GitHub contributions](../.github/workflows/sync-github.yml) | Mondays 06:00 UTC | Snapshots the public contribution calendar and opens a pull request into `dev` when it changed. It never commits to `dev` or `main`.                                                                                               | `contents: write`, `pull-requests: write` |
+| [Sync GitHub contributions](../.github/workflows/sync-github.yml) | Mondays 06:00 UTC | Snapshots the public contribution calendar and, when it changed, opens a pull request from `chore/sync-github` into `dev`, or updates the open one. It never commits to `dev` or `main`.                                           | `contents: write`, `pull-requests: write` |
 
 There is no scheduled résumé rebuild. The résumé PDFs only change when the data changes, and every build runs `scripts/resume/check-resumes.ts` first. That check fails the build (CI and Vercel) while the committed PDFs in `public/resumes/` don't match the data, so a stale résumé can't be deployed. Run `pnpm build:resumes` after editing the data. The Medium sync was dropped (ETE-131): the blog reads Medium live.
+
+## One-time setup
+
+The sync job opens its pull request with the workflow's own token, which GitHub refuses until **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** is ticked. Without it the job pushes `chore/sync-github` and then fails on `gh pr create`; open the PR from that branch by hand. Pull requests opened with this token don't trigger the CI workflow on their own: close and reopen the PR, or push to its branch, to run CI before merging.
 
 ## Notifications
 
