@@ -11,20 +11,19 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  BlogRepository,
-  ClientsRepository,
-  ProjectsRepository,
-  ServicesRepository,
-} from '@core/data';
+import { BlogRepository } from '@core/data';
 import { SITE } from '@core/config';
 import { StructuredData } from '@core/seo';
+import { featuredProjects } from '@data';
+import { clients } from '@data/clients';
 import { contact } from '@data/contact';
 import { experience } from '@data/experience';
 import { githubContributions } from '@data/generated/github-contributions';
 import { heroCodeFile } from '@data/generated/hero-code';
 import { resumeDownloads } from '@data/resume-downloads';
 import { profile } from '@data/profile';
+import { projects } from '@data/projects';
+import { services } from '@data/services';
 import { site } from '@data/site';
 import { skills } from '@data/skills';
 import { ThemeService } from '@core/theme';
@@ -114,7 +113,7 @@ export class Home {
   private readonly now = inject(CLOCK)();
 
   /** "Worked with", in display order; an empty list omits the strip (FR-52). */
-  protected readonly clients = inject(ClientsRepository).all();
+  protected readonly clients = clients;
 
   /** The Logo plate on the About portrait follows the theme. */
   protected readonly theme = inject(ThemeService, { optional: true })?.theme ?? signal('light');
@@ -160,11 +159,11 @@ export class Home {
   }
 
   /** Services in services.json `order`; their icons are chosen by the data (ADR-004). */
-  protected readonly services = inject(ServicesRepository).all();
+  protected readonly services = services;
   protected readonly servicesIntro = `${countWord(this.services.length)} services, from a one-off architecture review to a fractional CTO. Every engagement starts with a short call and a written quote.`;
 
   /** Projects (FR-20): at most six featured, newest first. */
-  protected readonly projects = inject(ProjectsRepository).featured();
+  protected readonly projects = featuredProjects(projects);
   protected readonly projectLinks: HeroAction[] = [
     { label: 'See all projects', href: '/projects', trailingIcon: iconArrowRight },
     ...contact.links
@@ -172,14 +171,12 @@ export class Home {
       .map((l) => ({ label: 'GitHub profile', href: l.url, leadingIcon: iconGithub })),
   ];
 
-  private readonly allProjects = inject(ProjectsRepository).all();
-
   /** Stats (FR-31, FR-32): every figure counted from the data; articles once Medium has loaded. */
   protected readonly statsCounters = computed(() =>
     statCounters(
       {
         experience,
-        projects: this.allProjects,
+        projects,
         skills,
         articles: this.blog.posts().length,
       },

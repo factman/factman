@@ -1,4 +1,4 @@
-/* Factman "skeleton" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "skeleton" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Skeleton ---------- */
 .fm-skel { display: block; width: 240px; height: 12px; border-radius: var(--radius-full); background: var(--skeleton-base); animation: fm-pulse 1.4s ease-in-out infinite; }
 .fm-skel--circle { width: 40px; height: 40px; }

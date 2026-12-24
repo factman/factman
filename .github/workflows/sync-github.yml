@@ -22,11 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: dev
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -45,13 +45,21 @@ jobs:
             echo "No change in the contribution calendar."
             exit 0
           fi
-          branch="chore/sync-github-$(date -u +%Y-%m-%d)"
+          # One branch and one PR: a later week updates the open PR instead of adding another.
+          branch=chore/sync-github
+          today=$(date -u +%Y-%m-%d)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
           git add "$file"
-          git commit -m "chore(data): sync GitHub contributions $(date -u +%Y-%m-%d)"
-          git push --force-with-lease origin "$branch"
+          git commit -m "chore(data): sync GitHub contributions $today"
+          git push --force origin "$branch"
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')" ]; then
+            echo "Updated the open sync pull request."
+            exit 0
+          fi
+          # Needs Settings → Actions → General → "Allow GitHub Actions to create and approve pull
+          # requests" (docs/scheduled-jobs.md); without it GitHub refuses the PR.
           gh pr create --base dev --head "$branch" \
-            --title "chore(data): sync GitHub contributions $(date -u +%Y-%m-%d)" \
-            --body "The weekly contribution calendar snapshot (FR-33), written by \`pnpm sync:github\`. Merge when CI is green."
+            --title "chore(data): sync GitHub contributions" \
+            --body "The weekly contribution calendar snapshot (FR-33), written by \`pnpm sync:github\`. Later weeks update this PR. Merge when CI is green."

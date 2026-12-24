@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ProjectsRepository } from '@core/data';
 import { contact } from '@data/contact';
 import { profile } from '@data/profile';
+import { projects } from '@data/projects';
 import { portraitSources, type Project } from '@shared';
 import { iconArrowRight, iconGithub } from '@ui/atoms/icon/icons';
 import { CtaBanner } from '@ui/organisms/cta-banner/cta-banner';
@@ -36,7 +36,7 @@ export class ProjectsPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  protected readonly projects = inject(ProjectsRepository).all();
+  protected readonly projects = projects;
   protected readonly filter = toSignal(this.route.queryParamMap.pipe(map(fromQueryParams)), {
     initialValue: fromQueryParams(this.route.snapshot.queryParamMap),
   });

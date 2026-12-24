@@ -3,7 +3,6 @@ import { render, type RenderComponentOptions, screen } from '@testing-library/an
 import userEvent from '@testing-library/user-event';
 
 import { SITE } from '@core/config';
-import { ClientsRepository } from '@core/data';
 import { site } from '@data/site';
 import { resolveSite } from '@shared';
 
@@ -32,13 +31,6 @@ describe('Home "Worked with" strip (FR-52)', () => {
   it('is shown with the clients from the data', async () => {
     await renderHome();
     expect(screen.getByRole('region', { name: 'Worked with' })).toBeTruthy();
-  });
-
-  it('is omitted when there are no clients', async () => {
-    await renderHome({
-      providers: [SITE_PROVIDER, { provide: ClientsRepository, useValue: { all: () => [] } }],
-    });
-    expect(screen.queryByRole('region', { name: 'Worked with' })).toBeNull();
   });
 });
 

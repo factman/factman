@@ -16,7 +16,6 @@ export { CodeEditor, type EditorFile } from './code-editor/code-editor';
 export { type CodeLanguage, highlight, type Token, type TokenKind } from './code-block/highlight';
 export { type ConsentChoice, ConsentStatusCard } from './consent-status-card/consent-status-card';
 export { ContactMethod } from './contact-method/contact-method';
-export { copyText } from './copy-button/clipboard';
 export { type ContributionMonth, ContributionGraph } from './contribution-graph/contribution-graph';
 export { COPIED_FOR, CopyButton } from './copy-button/copy-button';
 export { Dialog } from './dialog/dialog';

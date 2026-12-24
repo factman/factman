@@ -18,7 +18,7 @@ The Factman design system ships 227 icons (222 outline icons, 5 filled brand mar
 
 Option 3, chosen by the owner.
 
-- **Source:** `pnpm ds:icons` turns the vendored `src/styles/factman/icons.json` (the DS bundle's `ICONS`) into `src/app/ui/atoms/icon/icons.ts`. Each icon is one `IconDef` constant (`arrow-right` becomes `iconArrowRight`), and `IconName` is the union of all names.
+- **Source:** `src/app/ui/atoms/icon/icons.ts`, converted once from the DS bundle's `ICONS` and now edited in place. Each icon is one `IconDef` constant (`arrow-right` becomes `iconArrowRight`), and `IconName` is the union of all names.
 - **Fixed icons:** components import the constants they draw and pass them in: `<fm-icon [icon]="arrow" />`.
 - **Icons chosen by data:** the page that renders them registers them on its route with `provideIcons([...])`. `<fm-icon icon="cloud" />` then finds the icon in `IconRegistry`. An unregistered name renders nothing and warns in development.
 - **Rendering:** icons render inline (`currentColor`, decorative unless labelled), so they appear in the prerendered HTML without a request.
@@ -26,5 +26,5 @@ Option 3, chosen by the owner.
 ## Consequences
 
 - **Bundles:** each one carries only the icons its components import. A build that uses one icon contains that icon's path and no other.
-- **Data icons:** a page must register every icon that its data may name. The ds:icons tests check that every `icon` in `src/data` exists in the set. A page that forgets to register one shows no icon (and a warning in development) rather than failing the build.
-- **Updating the set:** `pnpm ds:icons --from <bundle.js>` updates `icons.json` and regenerates `icons.ts`. `pnpm test:scripts` fails if `icons.ts` is out of date.
+- **Data icons:** a page must register every icon that its data may name. `scripts/data/icons.test.ts` checks that every `icon` in `src/data` exists in the set. A page that forgets to register one shows no icon (and a warning in development) rather than failing the build.
+- **Updating the set:** add the icon's `IconDef` constant and its name to `IconName` in `icons.ts`.

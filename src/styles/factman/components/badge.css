@@ -1,4 +1,4 @@
-/* Factman "badge" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "badge" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Badge ---------- */
 .fm-badge { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 16px; height: 16px; padding: 0 5px; border: var(--border-width-lg) solid var(--bg-surface); border-radius: var(--radius-full); background: var(--border-danger); color: var(--text-inverse); font: 600 0.625rem/1 var(--font-sans); font-variant-numeric: tabular-nums; }
 .fm-badge--md { min-width: 20px; height: 20px; padding: 0 6px; font-size: 0.6875rem; }

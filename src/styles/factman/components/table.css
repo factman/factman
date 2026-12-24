@@ -1,4 +1,4 @@
-/* Factman "table" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "table" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Table ---------- */
 .fm-table { display: flex; flex-direction: column; box-sizing: border-box; border-radius: var(--radius-lg); background: var(--glass-fill-strong); border: var(--border-width-sm) solid var(--glass-stroke); box-shadow: var(--shadow-glass-panel); -webkit-backdrop-filter: blur(var(--blur-glass-panel)); backdrop-filter: blur(var(--blur-glass-panel)); font-family: var(--font-sans); overflow: hidden; }
 .fm-table__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-sm); padding: var(--padding-md) var(--padding-lg); border-bottom: var(--border-width-sm) solid var(--border-subtle); }

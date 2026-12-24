@@ -7,10 +7,10 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { ServicesRepository } from '@core/data';
 import { breadcrumbList, StructuredData } from '@core/seo';
 import { site } from '@data/site';
 import { profile } from '@data/profile';
+import { services } from '@data/services';
 import {
   ANALYTICS_TRACKER,
   type BookingChannel as EnquiryChannel,
@@ -71,7 +71,7 @@ export class ServiceDetailPage {
   /** Bound from the route's resolved `service` data (withComponentInputBinding). */
   readonly service = input.required<Service>();
 
-  protected readonly all = inject(ServicesRepository).all();
+  protected readonly all = services;
   protected readonly person = bookingPerson();
   protected readonly arrow = iconArrowRight;
   /** The canvas's service detail hero portrait. */

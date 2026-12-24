@@ -55,13 +55,11 @@
                   [attr.aria-checked]="!!draft()[c.id]"
                   (click)="toggle(c.id)"
                 >
-                  <span class="consent-box">{{ box(c) }}</span
-                  >{{ line(c) }}
+                  <span class="consent-box">{{ box(c) }}</span>{{ line(c) }}
                 </button>
               } @else {
                 <p class="fm-term__line fm-term__out">
-                  <span [class.consent-box]="c.required">{{ box(c) }}</span
-                  >{{ line(c) }}
+                  <span [class.consent-box]="c.required">{{ box(c) }}</span>{{ line(c) }}
                 </p>
               }
             }

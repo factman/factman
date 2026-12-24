@@ -1,4 +1,4 @@
-/* Factman "alert" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "alert" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Alert ---------- */
 .fm-alert { display: flex; align-items: center; gap: var(--gap-sm); padding: var(--padding-xs) var(--padding-xs) var(--padding-xs) var(--padding-md); border: var(--border-width-sm) solid var(--tone-bd); border-radius: var(--radius-md); background: var(--tone-bg); font-family: var(--font-sans); color: var(--text-primary); max-width: 560px; box-sizing: border-box; }
 .fm-alert--glass { background: var(--glass-fill-strong); border-color: var(--glass-stroke); box-shadow: var(--shadow-glass-regular); -webkit-backdrop-filter: blur(var(--blur-glass-regular)); backdrop-filter: blur(var(--blur-glass-regular)); }

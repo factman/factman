@@ -1,6 +1,7 @@
-import type { Services } from '@shared';
+import type { Service, Services } from '@shared';
 
 import servicesJson from '../../data/services.json';
+import { servicesByOrder } from './selectors';
 
-/** Services from `src/data/services.json` (schema-validated by `pnpm data:validate`). */
-export const services = servicesJson as Services;
+/** Services from `src/data/services.json` in display order (schema-validated by `pnpm data:validate`). */
+export const services: readonly Service[] = servicesByOrder(servicesJson as Services);

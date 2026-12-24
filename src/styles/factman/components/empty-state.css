@@ -1,4 +1,4 @@
-/* Factman "empty-state" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "empty-state" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Empty state ---------- */
 .fm-empty { display: flex; flex-direction: column; align-items: center; gap: var(--gap-sm); text-align: center; font-family: var(--font-sans); color: var(--text-primary); max-width: 360px; }
 .fm-empty--lg { max-width: 440px; gap: var(--gap-md); }

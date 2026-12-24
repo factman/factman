@@ -1,4 +1,4 @@
-/* Factman "spinner-loader" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "spinner-loader" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Spinner & Loader ---------- */
 .fm-spinner { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; color: inherit; }
 .fm-spinner__ring { position: absolute; inset: 0; animation: fm-spin 0.8s linear infinite; }

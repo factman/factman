@@ -1,4 +1,4 @@
-/* Factman "stepper" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "stepper" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Stepper ---------- */
 .fm-stepi { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; border-radius: var(--radius-full); font-family: var(--font-sans); font-weight: 500; font-variant-numeric: tabular-nums; }
 .fm-stepi--upcoming { background: var(--glass-fill-subtle); border: var(--border-width-sm) solid var(--border-default); color: var(--text-tertiary); }

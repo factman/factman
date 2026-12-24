@@ -1,4 +1,4 @@
-/* Factman "switch" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "switch" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Switch ---------- */
 .fm-switch { position: relative; display: inline-flex; align-items: flex-start; gap: var(--gap-sm); font-family: var(--font-sans); color: var(--text-primary); cursor: pointer; }
 .fm-switch__input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }

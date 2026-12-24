@@ -5,7 +5,6 @@ import { site } from '@data/site';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { SITE } from './config/site';
 import { ConsentModule } from './consent/consent.module';
-import { DataModule } from './data/data.module';
 import { SeoModule } from './seo/seo.module';
 import { ThemeModule } from './theme/theme.module';
 
@@ -19,7 +18,7 @@ export interface CoreOptions {
  * `importProvidersFrom(CoreModule.forRoot({ environment }))`. Components stay standalone.
  */
 @NgModule({
-  imports: [DataModule, ThemeModule, SeoModule, AnalyticsModule, ConsentModule],
+  imports: [ThemeModule, SeoModule, AnalyticsModule, ConsentModule],
 })
 export class CoreModule {
   constructor() {

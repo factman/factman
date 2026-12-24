@@ -26,8 +26,8 @@ export interface ResumeSources {
   readonly site: Site;
   readonly experience: Experience;
   readonly skills: Skills;
-  readonly projects: Projects;
-  readonly clients: Clients;
+  readonly projects: readonly Projects[number][];
+  readonly clients: readonly Clients[number][];
 }
 
 export interface ResumeContactItem {

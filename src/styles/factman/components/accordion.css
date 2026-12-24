@@ -1,4 +1,4 @@
-/* Factman "accordion" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "accordion" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Accordion ---------- */
 .fm-acc { display: flex; flex-direction: column; gap: var(--gap-xs); width: 100%; max-width: 400px; font-family: var(--font-sans); }
 .fm-acc--lg, .fm-acc--xl { gap: var(--gap-sm); }

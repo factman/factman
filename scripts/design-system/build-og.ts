@@ -19,7 +19,7 @@ export const OG_FILE = 'src/assets/og/default.jpg';
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
-/** Brand colours from tokens.json (fixed: link previews have no theme). */
+/** Brand colours from tokens.css (fixed: link previews have no theme). */
 const NAVY = '#07203f'; // --blue-900
 const NAVY_DEEP = '#030e20'; // --blue-950
 const BLUE = '#0b4c9e'; // --blue-600, the brand blue

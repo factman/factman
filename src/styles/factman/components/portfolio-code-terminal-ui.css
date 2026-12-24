@@ -1,4 +1,4 @@
-/* Factman "portfolio-code-terminal-ui" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "portfolio-code-terminal-ui" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ===== Portfolio: code & terminal UI ===== */
 .fm-mono { font-family: var(--font-mono); font-feature-settings: "calt" 1, "liga" 1; }
 .fm-icode { font: 500 0.9em/1 var(--font-mono); padding: 0.15em 0.4em; border-radius: var(--radius-xs); background: var(--code-chrome); border: var(--border-width-sm) solid var(--code-border); color: var(--syntax-function); white-space: nowrap; }

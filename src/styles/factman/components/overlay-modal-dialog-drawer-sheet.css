@@ -1,4 +1,4 @@
-/* Factman "overlay-modal-dialog-drawer-sheet" component styles, split from bundle.css by scripts/design-system/split-components.ts. Do not edit. */
+/* Factman "overlay-modal-dialog-drawer-sheet" component styles from the design system. Edit in place; see docs/design-tokens.md. */
 /* ---------- Overlay, Modal, Dialog, Drawer, Sheet ---------- */
 .fm-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: var(--padding-md); background: var(--bg-overlay); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: fm-fade 200ms ease-out; }
 .fm-overlay--inline { position: absolute; }
