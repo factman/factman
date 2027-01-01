@@ -1,7 +1,7 @@
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { AnchorScroller } from './anchor-scroller';
+import { ANCHOR_HOLD_MS, AnchorScroller } from './anchor-scroller';
 
 describe('AnchorScroller', () => {
   let target: HTMLElement;
@@ -24,6 +24,7 @@ describe('AnchorScroller', () => {
     reducedMotion(false);
   });
   afterEach(() => {
+    window.dispatchEvent(new Event('wheel')); // Ends any hold a test left on.
     target.remove();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -44,6 +45,83 @@ describe('AnchorScroller', () => {
   it('honours the behaviour it is asked for', () => {
     scroller().scrollToAnchor('projects', { behavior: 'instant' });
     expect(target.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
+  });
+
+  it('jumps to an anchor on another page, then scrolls smoothly within that page', () => {
+    const start = location.pathname;
+    const s = scroller();
+    history.pushState(null, '', '/another-page');
+    s.scrollToAnchor('projects');
+    expect(target.scrollIntoView).toHaveBeenLastCalledWith({ block: 'start', behavior: 'instant' });
+    s.scrollToAnchor('projects');
+    expect(target.scrollIntoView).toHaveBeenLastCalledWith({ block: 'start', behavior: 'smooth' });
+    history.pushState(null, '', start);
+  });
+
+  describe('while the page around the anchor still renders', () => {
+    let resized: () => void;
+    let height: number;
+    const disconnect = vi.fn();
+    /** The page's height changes, as when a deferred section renders. */
+    const grow = () => {
+      height += 100;
+      resized();
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      disconnect.mockClear();
+      height = 1000;
+      vi.spyOn(document.body, 'offsetHeight', 'get').mockImplementation(() => height);
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: () => void) {
+            resized = callback;
+          }
+          observe = vi.fn();
+          disconnect = disconnect;
+        },
+      );
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('brings the anchor back each time the page grows', () => {
+      scroller().scrollToAnchor('projects', { behavior: 'instant' });
+      resized(); // The observer's first report: nothing changed.
+      expect(target.scrollIntoView).toHaveBeenCalledTimes(1);
+      grow();
+      grow();
+      expect(target.scrollIntoView).toHaveBeenCalledTimes(3);
+      expect(target.scrollIntoView).toHaveBeenLastCalledWith({
+        block: 'start',
+        behavior: 'instant',
+      });
+    });
+
+    it.each(['wheel', 'touchstart', 'pointerdown', 'keydown'])(
+      'stops when the visitor takes over (%s)',
+      (type) => {
+        scroller().scrollToAnchor('projects');
+        window.dispatchEvent(new Event(type));
+        expect(disconnect).toHaveBeenCalledOnce();
+      },
+    );
+
+    it('stops after a few seconds, on the next scroll, and when the anchor is gone', () => {
+      vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+      const s = scroller();
+      s.scrollToAnchor('projects');
+      vi.advanceTimersByTime(ANCHOR_HOLD_MS);
+      expect(disconnect).toHaveBeenCalledTimes(1);
+      s.scrollToAnchor('projects');
+      s.scrollToPosition([0, 0]);
+      expect(disconnect).toHaveBeenCalledTimes(2);
+      s.scrollToAnchor('projects');
+      target.remove();
+      grow();
+      expect(disconnect).toHaveBeenCalledTimes(3);
+    });
   });
 
   it('finds a named anchor, and ignores a missing one', () => {

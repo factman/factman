@@ -97,6 +97,7 @@ In-page anchors (`#about`, `#contact` …) scroll smoothly; targets clear the st
 How it works (FR-37, ETE-87):
 
 - **Scrolling:** `AnchorScroller` replaces the router's `ViewportScroller`. It scrolls anchors with `scrollIntoView`, so `scroll-margin-top` applies; Angular's own scroller ignores it. A new page and back or forward stay instant, as the router asks. There is no global `scroll-behavior: smooth`, which would animate those too.
+- **Anchors on another page:** a link such as `/#contact` from `/privacy` jumps straight to its section. Home's sections render as they come into view, so scrolling past them would push the target away. For up to five seconds `AnchorScroller` also brings the target back when the page's height changes, until the visitor scrolls, taps or types.
 - **Deep links:** a link opened from outside (`/#contact`) jumps straight to its section once the page has rendered. The router doesn't scroll while a prerendered page hydrates.
 - **Scroll-spy:** behind the `features.scrollSpy` flag (P1, off in v1.0), the header marks the section in view (`aria-current="location"`). The URL hash follows it with `replaceState`: no jump, no history entry. Scrolling above the first section clears the hash.
 
