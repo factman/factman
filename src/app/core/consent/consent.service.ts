@@ -19,8 +19,9 @@ import { createConsentStore } from './consent-storage';
 /**
  * The visitor's cookie consent. Reads the decision kept in `fm_consent`, and asks
  * again when there is none, when the policy version in site.json has moved on, or when it has
- * lapsed. Consent Mode v2 in basic mode: nothing from Google loads until `analytics` is granted,
- * so `consentMode()` starts all denied and the analytics work reads it before loading any tag.
+ * lapsed. Consent Mode v2: Google Tag Manager's script loads with the page (src/index.html), with
+ * every storage type denied by default unless a stored decision grants it, and GA4 stays off until
+ * `analytics` is granted. `consentMode()` starts all denied and is sent as the update on a decision.
  */
 @Injectable()
 export class ConsentService {
