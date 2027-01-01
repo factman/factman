@@ -92,7 +92,7 @@ export class CookieConsentTerminal {
   protected readonly id = `fm-consent-${nextId++}`;
   protected readonly save = iconSave;
   protected readonly message =
-    'This site uses Google Analytics to count visits and see which content helps. No ads. Nothing runs until you choose.';
+    'This site uses Google Analytics to count visits and see which content helps. No ads. Google Analytics stays off until you accept.';
   protected readonly mode = signal<'main' | 'custom'>('main');
   /** How much of the command is typed. */
   protected readonly typed = signal(0);

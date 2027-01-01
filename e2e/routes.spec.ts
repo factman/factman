@@ -98,6 +98,23 @@ test('home sections are anchors, and /#contact scrolls to and focuses its sectio
   await expect(page.locator('section#contact')).toBeInViewport();
 });
 
+test('/#contact opened from another page lands on the section, and stays there', async ({
+  page,
+}) => {
+  await page.goto('/services/devops');
+  await page.getByRole('link', { name: 'Send a detailed brief' }).first().click();
+  await expect(page).toHaveURL(/\/#contact$/);
+  const contact = page.locator('section#contact');
+  // Just under the fixed header, once Home's deferred sections have rendered around it.
+  const top = () => contact.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  const margin = await contact.evaluate((el) => parseFloat(getComputedStyle(el).scrollMarginTop));
+  await expect(contact.getByRole('button', { name: /Compose email/ })).toBeAttached();
+  await expect.poll(async () => Math.abs((await top()) - margin)).toBeLessThanOrEqual(2);
+  await page.waitForLoadState('networkidle');
+  expect(Math.abs((await top()) - margin)).toBeLessThanOrEqual(2);
+  await expect(contact).toBeFocused();
+});
+
 test('in-app navigation moves focus to the new page', async ({ page }) => {
   await page.goto('/');
   const all = page.getByRole('link', { name: 'All services' });

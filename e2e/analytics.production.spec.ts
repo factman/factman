@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { CONSENT_COOKIE } from './fixtures/consent';
 import { stubGoogle } from './fixtures/google';
 
-// ETE-120: Google Tag Manager and GA4 load only after the visitor allows analytics. Runs against the
+// ETE-120: Google Tag Manager's script loads with the page, with consent denied by default; GA4 is
+// on only once the visitor allows analytics, now or on an earlier visit. Runs against the
 // production build (pnpm e2e:production), the only one with analytics on, under the app's own CSP
 // from vercel.json so Trusted Types are enforced. Google's hosts are stubbed: no real tag loads and
 // no hit is sent.
@@ -12,6 +13,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 
 const site = JSON.parse(readFileSync('src/data/site.json', 'utf8')) as {
   analytics: { gtmId: string; ga4Id: string };
+  consent: { version: number };
 };
 const vercel = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
   headers: { source: string; has?: unknown[]; headers: { key: string; value: string }[] }[];
@@ -135,6 +137,31 @@ test.describe('analytics after consent (ETE-120)', () => {
     ]);
     expect(await gaDisabled(page)).toBe(false);
     expect(errors).toEqual([]);
+  });
+
+  test('a decision kept in localStorage (cookies blocked) is the default too', async ({ page }) => {
+    const google = await stubGoogle(page);
+    const now = Date.now();
+    await page.addInitScript(
+      ([key, value]) => localStorage.setItem(key, value),
+      [
+        CONSENT_COOKIE,
+        JSON.stringify({
+          version: site.consent.version,
+          decidedAt: now,
+          expiresAt: now + 60_000,
+          choices: { necessary: true, analytics: true, advertising: false },
+        }),
+      ],
+    );
+    await page.goto('/services');
+    await expect.poll(() => google).toEqual([GTM]);
+    expect((await layer(page))[0]).toEqual([
+      'consent',
+      'default',
+      expect.objectContaining({ analytics_storage: 'granted', ad_storage: 'denied' }),
+    ]);
+    expect(await gaDisabled(page)).toBe(false);
   });
 
   test('withdrawing consent switches GA4 off and deletes its cookies', async ({

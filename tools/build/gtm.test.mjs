@@ -39,6 +39,10 @@ test('every page has the GTM snippet first in <head>, with site.json values', ()
     assert.ok(first.includes(`'${ga4Id}'`), `${file}: GA4 id is not ${ga4Id}`);
     assert.ok(first.includes(`${site.consent.cookie}=`), `${file}: consent cookie name`);
     assert.ok(
+      first.includes(`localStorage.getItem('${site.consent.cookie}')`),
+      `${file}: consent fallback in localStorage`,
+    );
+    assert.ok(
       first.includes(`c.version !== ${site.consent.version}`),
       `${file}: consent version is not ${site.consent.version}`,
     );

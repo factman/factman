@@ -7,7 +7,7 @@
          (AnalyticsModule), "gtm" in production and "gtm-debug" on the dev branch's build (GA4 debug
          mode). Pull request previews and ng serve aren't marked, so they load nothing from Google.
          Before it, Consent Mode's defaults: storage denied unless the visitor's stored decision
-         (the fm_consent cookie, site.json consent.cookie and .version) allows analytics, and
+         (fm_consent, site.json consent.cookie and .version) allows analytics, and
          GA4 switched off (ga-disable-<id>) until then, so Google Analytics sends nothing before
          consent. AnalyticsService updates both when the visitor decides. One change to Google's
          snippet: the script URL goes through the fm-gtm Trusted Types policy (the CSP requires
@@ -25,7 +25,8 @@
         var c = null;
         try {
           var m = d.cookie.match(/(?:^|; )fm_consent=([^;]*)/);
-          c = m && JSON.parse(decodeURIComponent(m[1]));
+          // localStorage holds the decision when cookies are blocked (consent-storage.ts).
+          c = JSON.parse(m ? decodeURIComponent(m[1]) : w.localStorage.getItem('fm_consent'));
           if (!c || c.version !== 1 || !(c.expiresAt > Date.now()) || !c.choices) c = null;
         } catch (e) {
           c = null;

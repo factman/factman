@@ -11,7 +11,7 @@ There are two ways to do it:
 
 - The site pushes each event into the data layer as `{ event: '<name>', ...params }`. The names and parameters come from [`analytics-events.ts`](../../src/app/shared/analytics/analytics-events.ts), which is the single source of truth. GTM does not need any click triggers or CSS selectors, because the site decides what counts as a click on a CTA, the scheduler or a contact link.
 - The site also pushes `page_view` on every route change, because it's a single-page app. It sends `page_location`, `page_path` and `page_title`.
-- Consent Mode v2 defaults are set before GTM loads, and GA4 is switched off (`ga-disable-G-NZ7SLG4X1Q`) until the visitor accepts analytics. Nothing is pushed before consent.
+- Consent Mode v2 defaults are set before GTM loads, and GA4 is switched off (`ga-disable-G-NZ7SLG4X1Q`) until the visitor accepts analytics. They are denied unless the visitor accepted on an earlier visit, in which case that stored decision is the default. No event is pushed before consent.
 - No parameter carries personal data: they are ids, enums and buckets only. The site rejects anything that looks like an email address or phone number.
 - Builds:
   - **Production (`www.factman.dev`):** full analytics.
